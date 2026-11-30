@@ -32,7 +32,7 @@ on:
       - .gitignore
       - .markdownlint-cli2.yaml
       - LICENSE
-      - README.md
+      - "**/*.md"
     tags:
       - "*"
 
