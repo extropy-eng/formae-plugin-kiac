@@ -17,6 +17,7 @@ on:
     branches:
       - trunk
     paths-ignore: &ci-ignored-paths
+      - .config/cliff.toml
       - .config/mise/config.*.toml
       - .config/mise/mise.*.lock
       - ".config/mise/locks/mise.docs/**"
