@@ -19,6 +19,7 @@ install_dir = "{{ vars.plugin_base_dir }}/{{ vars.plugin_name }}/v{{ vars.plugin
 description = "tears down test resources in the target deployment environment"
 dir = "conformance"
 run = "scripts/ci/clean-environment.sh"
+hide = true
 
 [tasks."test:conformance"]
 # https://docs.formae.ai/plugin-development/tutorial/11-conformance

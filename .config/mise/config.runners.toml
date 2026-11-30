@@ -5,6 +5,7 @@ profile = "runners"
 description = "authenticates with GitHub before starting runners on this macOS host"
 secrets = "GH_ORG_TOKEN"
 run = "echo $GH_ORG_TOKEN | gh auth login --with-token"
+hide = true
 
 [tasks."runners:apply"]
 description = "configures GitHub Actions runners on this macOS host"
