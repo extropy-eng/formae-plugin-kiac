@@ -28,9 +28,9 @@ header_marker = "<!-- git-cliff: end of header -->"
 body = """
 {% if version %}\
   {% if previous.version %}\
-    ## [{{ version }}](<REPO>/compare/{{ previous.version }}..{{ version }}) – *{{ timestamp | date(format="%Y-%m-%d") }}*
+    ## [{{ version | trim_start_matches(pat="v") }}](<REPO>/compare/{{ previous.version }}..{{ version }}) – *{{ timestamp | date(format="%Y-%m-%d") }}*
   {% else %}\
-    ## [{{ version }}](<REPO>/releases/tag/{{ version }}) – *{{ timestamp | date(format="%Y-%m-%d") }}*
+    ## [{{ version | trim_start_matches(pat="v") }}](<REPO>/releases/tag/{{ version }}) – *{{ timestamp | date(format="%Y-%m-%d") }}*
   {% endif %}\
 {% else %}\
   ## [unreleased]
@@ -107,11 +107,11 @@ filter_commits = true
 # fail on a commit that is not matched by any commit parser
 fail_on_unmatched_commit = false
 
-# match tags such as 0.1.0 and 0.1.2-dev.0
-tag_pattern = '^(\d+\.){2}\d+([-+][\d\w.-]+)?$'
+# match tags such as v0.1.0 and 0.1.2-dev.0
+tag_pattern = '^v?(\d+\.){2}\d+([-+][\d\w.-]+)?$'
 
 # skip tags matching this regex
-skip_tags = '^(alpha|beta|0\.0\.\d+)$'
+skip_tags = '^v?(|0\.0\.\d+|.+(alpha|beta).*)$'
 
 # include only tags that belong to the current branch
 use_branch_tags = false

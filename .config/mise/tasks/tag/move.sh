@@ -5,7 +5,7 @@
 set -o errexit
 set -o nounset
 
-tag="${usage_tag:?usage_tag must be set}"
+tag="v${usage_tag:?usage_tag must be set}"
 
 old="$(git rev-parse --quiet --verify "refs/tags/$tag^{commit}")" || {
   echo "Tag $tag does not exist locally." >&2

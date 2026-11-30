@@ -9,7 +9,7 @@ Install with `sudo formae plugin install kiac` on the host that runs the formae 
 
 <!-- git-cliff: end of header -->
 
-## [0.1.0](https://github.com/extropy-eng/formae-plugin-kiac/releases/tag/0.1.0) – *2026-11-30*
+## [0.1.0](https://github.com/extropy-eng/formae-plugin-kiac/releases/tag/v0.1.0) – *2026-11-30*
 
 ### Added
 

@@ -5,7 +5,7 @@
 set -o errexit
 set -o nounset
 
-tag="$(pkl eval -x version formae-plugin.pkl || echo '0.0.0')"
+tag="v$(pkl eval -x version formae-plugin.pkl || echo '0.0.0')"
 
 changelog="$(git cliff --tag "$tag" --strip all --unreleased)"
 changelog="$(echo "$changelog" | tail -n +3)"

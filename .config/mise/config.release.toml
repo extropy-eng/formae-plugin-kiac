@@ -4,7 +4,7 @@ typos = "latest"
 
 [tasks."update:changelog"]
 description = "updates the changelog"
-run = "git cliff --tag {{ vars.plugin_version }} --unreleased --prepend CHANGELOG.md"
+run = "git cliff --tag v{{ vars.plugin_version }} --unreleased --prepend CHANGELOG.md"
 
 [tasks."tag:release"]
 description = "tags a release"
