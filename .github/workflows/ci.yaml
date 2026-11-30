@@ -18,13 +18,13 @@ on:
       - trunk
     paths-ignore: &ci-ignored-paths
       - .config/cliff.toml
-      - .config/mise/config.*.toml
-      - .config/mise/mise.*.lock
-      - ".config/mise/locks/mise.docs/**"
+      - ".config/mise/config.*.toml"
+      - ".config/mise/mise.*.lock"
+      - ".config/mise/locks/**"
       - ".config/mise/tasks/**"
       - .github/mac-runner.yaml
       - .github/workflows/conformance.yaml
-      - "conformance/**/*"
+      - "conformance/**"
       - "docs/**"
       - "examples/**"
       - .editorconfig
