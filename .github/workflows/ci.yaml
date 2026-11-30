@@ -21,6 +21,7 @@ on:
       - .config/mise/config.*.toml
       - .config/mise/mise.*.lock
       - ".config/mise/locks/mise.docs/**"
+      - ".config/mise/tasks/**"
       - .github/mac-runner.yaml
       - .github/workflows/conformance.yaml
       - "conformance/**/*"
