@@ -327,67 +327,7 @@ new formae.Target {
 ## How it works
 
 <div align="center">
-
-```mermaid
-%%{
-  init: {
-    "theme": "base",
-    "themeVariables": {
-      "fontSize": "16px",
-      "primaryColor": "#eef2ff",
-      "primaryTextColor": "#1e1b4b",
-      "primaryBorderColor": "#4f46e5",
-      "lineColor": "#818cf8",
-      "edgeLabelBackground": "#f8fafc",
-      "clusterBkg": "#f8fafc",
-      "clusterBorder": "#94a3b8"
-    },
-    "themeCSS": "svg{display:block!important;margin-left:auto!important;margin-right:auto!important}.labelBkg,.edgeLabel,.edgeLabel p{background-color:transparent!important}.edgeLabel,.edgeLabel p,.edgeLabel span{color:#818cf8!important}.edgePath path{stroke:#818cf8!important}marker path{fill:#818cf8!important}"
-  }
-}%%
-flowchart TB
-    P["main.pkl<br/>desired state"]
-
-    subgraph FORMAE["formae"]
-        direction LR
-        A1["CLI"]
-        A2["agent"]
-        A1 --> A2
-    end
-
-    subgraph PLUGIN["kiac plugin"]
-        direction LR
-        S["Go SDK boundary"]
-        L["resource logic"]
-        E["os/exec<br/>to kiac CLI"]
-        S --> L --> E
-    end
-
-    subgraph MAC["macOS runtime"]
-        direction LR
-        K["kiac CLI"]
-        C["apple/container"]
-        V["node microVMs"]
-        K --> C --> V
-    end
-
-    P --> FORMAE
-    PLUGIN -. "resource lifecycle<br/>status polling" .-> FORMAE
-    FORMAE --> PLUGIN
-    PLUGIN --> MAC
-
-    classDef source fill:#f8fafc,stroke:#334155,stroke-width:2px,color:#0f172a
-    classDef inbound fill:#eef2ff,stroke:#4f46e5,stroke-width:2px,color:#1e1b4b
-    classDef core fill:#f0fdf4,stroke:#16a34a,stroke-width:2px,color:#14532d
-    classDef outbound fill:#ecfeff,stroke:#0891b2,stroke-width:2px,color:#164e63
-    classDef runtime fill:#fff7ed,stroke:#ea580c,stroke-width:2px,color:#7c2d12
-    class P source
-    class A1,A2,S inbound
-    class L core
-    class E,K,C outbound
-    class V runtime
-```
-
+  <img alt="Mermaid diagram" src="docs/how-it-works.png"/>
 </div>
 
 The plugin implements the formae plugin SDK. It does not reimplement kiac.
