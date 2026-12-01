@@ -415,6 +415,22 @@ impl Plugin {
     ctx: context.Context,
     request: Ref<resource.StatusRequest>,
   ) -> Result<mut Ref<resource.StatusResult>, error> {
+    let observed = begin(ctx, "status", request.ResourceType)
+    match self.status(ctx, request) {
+      Ok(status) => {
+        let outcome = outcome_from_progress(status.ProgressResult)
+        log_status_outcome(ctx, observed, outcome)
+        Ok(status)
+      },
+      Err(err) => Err(err),
+    }
+  }
+
+  fn status(
+    self: mut Ref<Plugin>,
+    ctx: context.Context,
+    request: Ref<resource.StatusRequest>,
+  ) -> Result<mut Ref<resource.StatusResult>, error> {
     if request.ResourceType == TYPE_CLUSTER || request.ResourceType == TYPE_RESUME {
       let target = match parse_target(request.TargetConfig) {
         Ok(target) => target,
