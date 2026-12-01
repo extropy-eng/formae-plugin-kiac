@@ -35,3 +35,8 @@ fn connection_refused_stderr_maps_to_network_failure() {
   assert classify_error("connection refused") ==
   domain.ErrorKind.NetworkFailure
 }
+
+#[test("stderr containing no such host maps to NetworkFailure")]
+fn no_such_host_stderr_maps_to_network_failure() {
+  assert classify_error("no such host") == domain.ErrorKind.NetworkFailure
+}
