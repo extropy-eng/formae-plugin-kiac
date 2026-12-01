@@ -59,6 +59,22 @@ impl Plugin {
     ctx: context.Context,
     request: Ref<resource.CreateRequest>,
   ) -> Result<mut Ref<resource.CreateResult>, error> {
+    let observed = begin(ctx, "create", request.ResourceType)
+    match self.create(ctx, request) {
+      Ok(created) => {
+        let outcome = outcome_from_progress(created.ProgressResult)
+        log_outcome(ctx, observed, outcome)
+        Ok(created)
+      },
+      Err(err) => Err(err),
+    }
+  }
+
+  fn create(
+    self: mut Ref<Plugin>,
+    ctx: context.Context,
+    request: Ref<resource.CreateRequest>,
+  ) -> Result<mut Ref<resource.CreateResult>, error> {
     match request.ResourceType {
       TYPE_CLUSTER => {
         let target = match parse_target(request.TargetConfig) {

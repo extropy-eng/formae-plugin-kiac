@@ -1,0 +1,36 @@
+// © 2026 Extropy Engineering
+//
+// SPDX-License-Identifier: MIT
+
+import "go:context"
+import "go:github.com/platform-engineering-labs/formae/pkg/plugin"
+import "go:github.com/platform-engineering-labs/formae/pkg/plugin/resource"
+
+#[test("create logs a start and a successful outcome")]
+fn create_logs_success() -> Result<(), error> {
+  let path = fake_kiac(f"echo '{two_node_cluster_json()}'")?
+  let mut subject = plugin_with_kiac(path)
+  let request = resource.CreateRequest {
+    ResourceType: TYPE_NODE,
+    Label: "worker",
+    Properties: raw_message(
+      "{\"clusterName\":\"dev\",\"name\":\"kiac-dev-worker-1\"}",
+    ),
+    TargetConfig: target_for(path),
+  }
+  let mut recorder = new_recorder()
+  {
+    let ctx = plugin.WithLogger(context.Background(), &recorder)
+    let result = subject.Create(ctx, &request)?
+    let Some(progress) = result.ProgressResult else {
+      assert false
+      return Ok(())
+    }
+    assert progress.OperationStatus == resource.OperationStatusSuccess
+  }
+  assert recorder.logs.length() == 2
+  assert recorder.logs[0].level == "debug"
+  assert recorder.logs[1].level == "info"
+  assert recorder.metrics.is_empty()
+  Ok(())
+}

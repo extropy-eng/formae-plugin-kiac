@@ -35,12 +35,7 @@ fn log_outcome_success_logs_info() {
         resource_type: "KIAC::Cluster::Cluster",
         started_at: time.Now(),
       },
-      Outcome {
-        status: "success",
-        error_code: "",
-        message: "",
-        native_id: "dev",
-      },
+      Outcome { status: "success", native_id: "dev", .. },
     )
     log_outcome(
       context.Background(),
@@ -49,12 +44,7 @@ fn log_outcome_success_logs_info() {
         resource_type: "KIAC::Cluster::Cluster",
         started_at: time.Now(),
       },
-      Outcome {
-        status: "success",
-        error_code: "",
-        message: "",
-        native_id: "dev",
-      },
+      Outcome { status: "success", native_id: "dev", .. },
     )
   }
   assert recorder.logs.length() == 1
@@ -101,9 +91,9 @@ fn log_outcome_in_progress_logs_info() {
       },
       Outcome {
         status: "in_progress",
-        error_code: "",
         message: "creating cluster dev",
         native_id: "dev",
+        ..
       },
     )
   }
@@ -126,9 +116,9 @@ fn log_status_in_progress_logs_debug() {
       },
       Outcome {
         status: "in_progress",
-        error_code: "",
         message: "1/2 running",
         native_id: "dev",
+        ..
       },
     )
   }
@@ -223,12 +213,7 @@ fn record_metrics_success() {
         resource_type: "KIAC::Cluster::Cluster",
         started_at: time.Now(),
       },
-      Outcome {
-        status: "success",
-        error_code: "",
-        message: "",
-        native_id: "dev",
-      },
+      Outcome { status: "success", native_id: "dev", .. },
     )
     record_metrics(
       context.Background(),
@@ -237,12 +222,7 @@ fn record_metrics_success() {
         resource_type: "KIAC::Cluster::Cluster",
         started_at: time.Now(),
       },
-      Outcome {
-        status: "success",
-        error_code: "",
-        message: "",
-        native_id: "dev",
-      },
+      Outcome { status: "success", native_id: "dev", .. },
     )
   }
   assert recorder.metrics.length() == 2
