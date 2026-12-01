@@ -5,6 +5,7 @@
 import "go:context"
 import "go:github.com/platform-engineering-labs/formae/pkg/plugin"
 import "go:time"
+import "go:github.com/platform-engineering-labs/formae/pkg/plugin/resource"
 
 #[test("begin logs a debug start event")]
 fn begin_logs_debug_start() {
@@ -132,4 +133,16 @@ fn log_status_in_progress_logs_debug() {
   assert recorder.logs.length() == 1
   assert recorder.logs[0].level == "debug"
   assert recorder.logs[0].message == "status in progress"
+}
+
+#[test("a successful progress result maps to success")]
+fn progress_success_outcome() {
+  let outcome = outcome_from_progress(Some(progress_result(
+    resource.OperationStatusSuccess,
+    resource.OperationErrorCodeNotSet,
+    "",
+    "dev",
+  )))
+  assert outcome.status == "success"
+  assert outcome.native_id == "dev"
 }

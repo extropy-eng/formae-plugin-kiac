@@ -4,6 +4,7 @@
 
 import "go:github.com/platform-engineering-labs/formae/pkg/plugin"
 import "go:go.opentelemetry.io/otel/attribute"
+import "go:github.com/platform-engineering-labs/formae/pkg/plugin/resource"
 
 pub struct LogRecord {
   pub level: string,
@@ -108,4 +109,22 @@ impl Recorder {
   ) {
     self.metrics = self.metrics.append(MetricRecord { name, value: value as float64 })
   }
+}
+
+pub fn progress_result(
+  status: resource.OperationStatus,
+  code: resource.OperationErrorCode,
+  message: string,
+  native_id: string,
+) -> mut Ref<resource.ProgressResult> {
+  let mut progress = resource.ProgressResult {
+    Operation: resource.OperationCreate,
+    OperationStatus: status,
+    RequestID: native_id,
+    NativeID: native_id,
+    ResourceProperties: raw_message(""),
+    ErrorCode: code,
+    StatusMessage: message,
+  }
+  &progress
 }

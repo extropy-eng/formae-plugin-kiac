@@ -6,6 +6,7 @@ import "go:context"
 import "go:time"
 
 import "go:github.com/platform-engineering-labs/formae/pkg/plugin"
+import "go:github.com/platform-engineering-labs/formae/pkg/plugin/resource"
 
 pub struct Observed {
   pub operation: string,
@@ -118,5 +119,31 @@ fn log_at(
         duration_ms,
       )
     }
+  }
+}
+
+pub fn outcome_from_progress(
+  progress: Option<mut Ref<resource.ProgressResult>>,
+) -> Outcome {
+  match progress {
+    Some(result) => {
+      let status = if result.OperationStatus == resource.OperationStatusSuccess {
+        "success"
+      } else {
+        "failure"
+      }
+      Outcome {
+        status,
+        error_code: "",
+        message: "",
+        native_id: result.NativeID,
+      }
+    },
+    None => Outcome {
+      status: "failure",
+      error_code: "",
+      message: "",
+      native_id: "",
+    },
   }
 }
