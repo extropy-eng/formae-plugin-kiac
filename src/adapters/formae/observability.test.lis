@@ -108,3 +108,28 @@ fn log_outcome_in_progress_logs_info() {
   assert recorder.logs[0].level == "info"
   assert recorder.logs[0].message == "create in progress"
 }
+
+#[test("log_status_outcome logs in progress at debug")]
+fn log_status_in_progress_logs_debug() {
+  let mut recorder = new_recorder()
+  {
+    let ctx = plugin.WithLogger(context.Background(), &recorder)
+    log_status_outcome(
+      ctx,
+      Observed {
+        operation: "status",
+        resource_type: "KIAC::Cluster::Cluster",
+        started_at: time.Now(),
+      },
+      Outcome {
+        status: "in_progress",
+        error_code: "",
+        message: "1/2 running",
+        native_id: "dev",
+      },
+    )
+  }
+  assert recorder.logs.length() == 1
+  assert recorder.logs[0].level == "debug"
+  assert recorder.logs[0].message == "status in progress"
+}

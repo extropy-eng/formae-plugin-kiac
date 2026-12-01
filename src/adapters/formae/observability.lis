@@ -36,8 +36,32 @@ pub fn log_outcome(
   observed: Observed,
   outcome: Outcome,
 ) {
+  log_at(ctx, observed, outcome, "info")
+}
+
+pub fn log_status_outcome(
+  ctx: context.Context,
+  observed: Observed,
+  outcome: Outcome,
+) {
+  log_at(ctx, observed, outcome, "debug")
+}
+
+fn log_at(
+  ctx: context.Context,
+  observed: Observed,
+  outcome: Outcome,
+  in_progress_level: string,
+) {
   let duration_ms = time.Since(observed.started_at).Milliseconds()
   if let Some(log) = plugin.LoggerFromContext(ctx) {
+    let level = if outcome.status == "failure" {
+      "error"
+    } else if outcome.status == "in_progress" {
+      in_progress_level
+    } else {
+      "info"
+    }
     let message = if outcome.status == "failure" {
       f"{observed.operation} failed"
     } else if outcome.status == "in_progress" {
@@ -45,7 +69,23 @@ pub fn log_outcome(
     } else {
       f"{observed.operation} succeeded"
     }
-    if outcome.status == "failure" {
+    if level == "debug" {
+      log.Debug(
+        message,
+        "resource_type",
+        observed.resource_type,
+        "status",
+        outcome.status,
+        "error_code",
+        outcome.error_code,
+        "message",
+        outcome.message,
+        "native_id",
+        outcome.native_id,
+        "duration_ms",
+        duration_ms,
+      )
+    } else if level == "error" {
       log.Error(
         message,
         "resource_type",
