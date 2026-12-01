@@ -210,3 +210,24 @@ fn read_records_failure_metrics() -> Result<(), error> {
   assert recorder.metrics.length() == 2
   Ok(())
 }
+
+#[test("list logs a start and a failed outcome")]
+fn list_logs_failure() -> Result<(), error> {
+  let path = fake_kiac("echo 'boom' >&2; exit 1")?
+  let mut subject = plugin_with_kiac(path)
+  let request = resource.ListRequest {
+    ResourceType: TYPE_CLUSTER,
+    TargetConfig: target_for(path),
+    ..,
+  }
+  let mut recorder = new_recorder()
+  {
+    let ctx = plugin.WithLogger(context.Background(), &recorder)
+    let result = subject.List(ctx, &request)
+    assert result.is_err()
+  }
+  assert recorder.logs.length() == 2
+  assert recorder.logs[1].level == "error"
+  assert recorder.metrics.is_empty()
+  Ok(())
+}

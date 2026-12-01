@@ -449,6 +449,26 @@ impl Plugin {
     ctx: context.Context,
     request: Ref<resource.ListRequest>,
   ) -> Result<mut Ref<resource.ListResult>, error> {
+    let observed = begin(ctx, "list", request.ResourceType)
+    match self.list(ctx, request) {
+      Ok(listed) => {
+        let outcome = outcome_from_list(Ok(listed))
+        log_outcome(ctx, observed, outcome)
+        Ok(listed)
+      },
+      Err(err) => {
+        let outcome = outcome_from_list(Err(err))
+        log_outcome(ctx, observed, outcome)
+        Err(err)
+      },
+    }
+  }
+
+  fn list(
+    self: mut Ref<Plugin>,
+    ctx: context.Context,
+    request: Ref<resource.ListRequest>,
+  ) -> Result<mut Ref<resource.ListResult>, error> {
     match request.ResourceType {
       TYPE_CLUSTER => {
         let target = match parse_target(request.TargetConfig) {
