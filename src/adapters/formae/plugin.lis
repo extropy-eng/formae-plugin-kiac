@@ -167,6 +167,22 @@ impl Plugin {
     ctx: context.Context,
     request: Ref<resource.ReadRequest>,
   ) -> Result<mut Ref<resource.ReadResult>, error> {
+    let observed = begin(ctx, "read", request.ResourceType)
+    match self.read(ctx, request) {
+      Ok(read) => {
+        let outcome = outcome_from_read(read, request.NativeID)
+        log_outcome(ctx, observed, outcome)
+        Ok(read)
+      },
+      Err(err) => Err(err),
+    }
+  }
+
+  fn read(
+    self: mut Ref<Plugin>,
+    ctx: context.Context,
+    request: Ref<resource.ReadRequest>,
+  ) -> Result<mut Ref<resource.ReadResult>, error> {
     match request.ResourceType {
       TYPE_CLUSTER => {
         let target = match parse_target(request.TargetConfig) {

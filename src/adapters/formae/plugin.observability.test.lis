@@ -168,3 +168,25 @@ fn delete_records_failure_metrics() -> Result<(), error> {
   assert recorder.metrics.length() == 2
   Ok(())
 }
+
+#[test("read logs a start and a successful outcome")]
+fn read_logs_success() -> Result<(), error> {
+  let path = fake_kiac(f"echo '{two_node_cluster_json()}'")?
+  let mut subject = plugin_with_kiac(path)
+  let request = resource.ReadRequest {
+    NativeID: "dev/kiac-dev-worker-1",
+    ResourceType: TYPE_NODE,
+    TargetConfig: target_for(path),
+    PriorProperties: raw_message(""),
+  }
+  let mut recorder = new_recorder()
+  {
+    let ctx = plugin.WithLogger(context.Background(), &recorder)
+    let result = subject.Read(ctx, &request)?
+    assert result.ErrorCode == resource.OperationErrorCodeNotSet
+  }
+  assert recorder.logs.length() == 2
+  assert recorder.logs[1].level == "info"
+  assert recorder.metrics.is_empty()
+  Ok(())
+}
