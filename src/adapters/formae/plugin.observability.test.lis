@@ -277,3 +277,27 @@ fn busy_status_logs_debug() -> Result<(), error> {
   assert recorder.metrics.is_empty()
   Ok(())
 }
+
+#[test("status records metrics for a success")]
+fn status_records_success_metrics() -> Result<(), error> {
+  let path = fake_kiac(f"echo '{ready_cluster_json()}'")?
+  let mut subject = plugin_with_kiac(path)
+  let request = resource.StatusRequest {
+    RequestID: "dev",
+    NativeID: "",
+    ResourceType: TYPE_CLUSTER,
+    TargetConfig: target_for(path),
+  }
+  let mut recorder = new_recorder()
+  {
+    let ctx = plugin.WithMetrics(context.Background(), &recorder)
+    let result = subject.Status(ctx, &request)?
+    let Some(progress) = result.ProgressResult else {
+      assert false
+      return Ok(())
+    }
+    assert progress.OperationStatus == resource.OperationStatusSuccess
+  }
+  assert recorder.metrics.length() == 2
+  Ok(())
+}

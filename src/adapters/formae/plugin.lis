@@ -420,6 +420,7 @@ impl Plugin {
       Ok(status) => {
         let outcome = outcome_from_progress(status.ProgressResult)
         log_status_outcome(ctx, observed, outcome)
+        record_metrics(ctx, observed, outcome)
         Ok(status)
       },
       Err(err) => Err(err),
