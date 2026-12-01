@@ -474,11 +474,11 @@ impl Plugin {
         record_metrics(ctx, observed, outcome)
         Ok(listed)
       },
-      Err(err) => {
-        let outcome = outcome_from_list(Err(err))
+      Err(failure) => {
+        let outcome = outcome_from_list(Err(failure))
         log_outcome(ctx, observed, outcome)
         record_metrics(ctx, observed, outcome)
-        Err(err)
+        Err(failure as error)
       },
     }
   }
@@ -487,33 +487,21 @@ impl Plugin {
     self: mut Ref<Plugin>,
     ctx: context.Context,
     request: Ref<resource.ListRequest>,
-  ) -> Result<mut Ref<resource.ListResult>, error> {
+  ) -> Result<mut Ref<resource.ListResult>, domain.Failure> {
     match request.ResourceType {
       TYPE_CLUSTER => {
-        let target = match parse_target(request.TargetConfig) {
-          Ok(target) => target,
-          Err(failure) => return Err(failure),
-        }
-        self.app
-          .list_clusters(ctx, target)
-          .map(list_result)
-          .map_err(|failure| failure as error)
+        let target = parse_target(request.TargetConfig)?
+        self.app.list_clusters(ctx, target).map(list_result)
       },
       TYPE_NODE => {
-        let target = match parse_target(request.TargetConfig) {
-          Ok(target) => target,
-          Err(failure) => return Err(failure),
-        }
+        let target = parse_target(request.TargetConfig)?
         let cluster = request.AdditionalProperties.map_or("", |properties| {
           properties
             .get("clusterName")
             .or_else(|| properties.get("cluster"))
             .unwrap_or("")
         })
-        self.app
-          .list_nodes(ctx, target, cluster)
-          .map(list_result)
-          .map_err(|failure| failure as error)
+        self.app.list_nodes(ctx, target, cluster).map(list_result)
       },
       _ => Ok(list_result([])),
     }

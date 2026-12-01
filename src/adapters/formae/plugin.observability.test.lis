@@ -301,3 +301,22 @@ fn status_records_success_metrics() -> Result<(), error> {
   assert recorder.metrics.length() == 2
   Ok(())
 }
+
+#[test("list failure logs the domain error code")]
+fn list_failure_logs_error_code() -> Result<(), error> {
+  let mut subject = plugin_with_kiac("/bin/true")
+  let request = resource.ListRequest {
+    ResourceType: TYPE_CLUSTER,
+    TargetConfig: raw_message("{"),
+    ..,
+  }
+  let mut recorder = new_recorder()
+  {
+    let ctx = plugin.WithLogger(context.Background(), &recorder)
+    let result = subject.List(ctx, &request)
+    assert result.is_err()
+  }
+  assert recorder.logs.length() == 2
+  assert recorder.logs[1].attrs[5] == "InvalidRequest"
+  Ok(())
+}

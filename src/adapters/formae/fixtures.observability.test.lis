@@ -9,11 +9,29 @@ import "go:github.com/platform-engineering-labs/formae/pkg/plugin/resource"
 pub struct LogRecord {
   pub level: string,
   pub message: string,
+  pub attrs: Slice<string>,
 }
 
 pub struct MetricRecord {
   pub name: string,
   pub value: float64,
+  pub attrs: Slice<string>,
+}
+
+fn log_attrs(attrs: VarArgs<Unknown>) -> Slice<string> {
+  let mut values: Slice<string> = []
+  for i in 0..attrs.length() {
+    values = values.append(f"{attrs[i]}")
+  }
+  values
+}
+
+fn metric_attrs(attrs: VarArgs<attribute.KeyValue>) -> Slice<string> {
+  let mut values: Slice<string> = []
+  for i in 0..attrs.length() {
+    values = values.append(f"{attrs[i].Key}={attrs[i].Value.AsString()}")
+  }
+  values
 }
 
 pub struct Recorder {
@@ -32,7 +50,7 @@ impl Recorder {
     msg: string,
     _attrs: VarArgs<Unknown>,
   ) {
-    self.logs = self.logs.append(LogRecord { level: "debug", message: msg })
+    self.logs = self.logs.append(LogRecord { level: "debug", message: msg, attrs: log_attrs(_attrs...) })
   }
 
   #[allow(non_snake_case_function)]
@@ -41,7 +59,7 @@ impl Recorder {
     msg: string,
     _attrs: VarArgs<Unknown>,
   ) {
-    self.logs = self.logs.append(LogRecord { level: "info", message: msg })
+    self.logs = self.logs.append(LogRecord { level: "info", message: msg, attrs: log_attrs(_attrs...) })
   }
 
   #[allow(non_snake_case_function)]
@@ -50,7 +68,7 @@ impl Recorder {
     msg: string,
     _attrs: VarArgs<Unknown>,
   ) {
-    self.logs = self.logs.append(LogRecord { level: "warn", message: msg })
+    self.logs = self.logs.append(LogRecord { level: "warn", message: msg, attrs: log_attrs(_attrs...) })
   }
 
   #[allow(non_snake_case_function)]
@@ -59,7 +77,7 @@ impl Recorder {
     msg: string,
     _attrs: VarArgs<Unknown>,
   ) {
-    self.logs = self.logs.append(LogRecord { level: "error", message: msg })
+    self.logs = self.logs.append(LogRecord { level: "error", message: msg, attrs: log_attrs(_attrs...) })
   }
 
   #[allow(non_snake_case_function)]
@@ -77,7 +95,7 @@ impl Recorder {
     value: int64,
     _attrs: VarArgs<attribute.KeyValue>,
   ) {
-    self.metrics = self.metrics.append(MetricRecord { name, value: value as float64 })
+    self.metrics = self.metrics.append(MetricRecord { name, value: value as float64, attrs: metric_attrs(_attrs...) })
   }
 
   #[allow(non_snake_case_function)]
@@ -87,7 +105,7 @@ impl Recorder {
     value: float64,
     _attrs: VarArgs<attribute.KeyValue>,
   ) {
-    self.metrics = self.metrics.append(MetricRecord { name, value })
+    self.metrics = self.metrics.append(MetricRecord { name, value, attrs: metric_attrs(_attrs...) })
   }
 
   #[allow(non_snake_case_function)]
@@ -97,7 +115,7 @@ impl Recorder {
     value: float64,
     _attrs: VarArgs<attribute.KeyValue>,
   ) {
-    self.metrics = self.metrics.append(MetricRecord { name, value })
+    self.metrics = self.metrics.append(MetricRecord { name, value, attrs: metric_attrs(_attrs...) })
   }
 
   #[allow(non_snake_case_function)]
@@ -107,7 +125,7 @@ impl Recorder {
     value: int64,
     _attrs: VarArgs<attribute.KeyValue>,
   ) {
-    self.metrics = self.metrics.append(MetricRecord { name, value: value as float64 })
+    self.metrics = self.metrics.append(MetricRecord { name, value: value as float64, attrs: metric_attrs(_attrs...) })
   }
 }
 

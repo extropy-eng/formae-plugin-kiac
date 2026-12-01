@@ -6,6 +6,8 @@ import "go:context"
 import "go:time"
 
 import "go:github.com/platform-engineering-labs/formae/pkg/plugin"
+
+import "domain"
 import "go:go.opentelemetry.io/otel/attribute"
 import "go:github.com/platform-engineering-labs/formae/pkg/plugin/resource"
 
@@ -166,14 +168,14 @@ pub fn outcome_from_read(
 }
 
 pub fn outcome_from_list(
-  result: Result<mut Ref<resource.ListResult>, error>,
+  result: Result<mut Ref<resource.ListResult>, domain.Failure>,
 ) -> Outcome {
   match result {
     Ok(_) => Outcome { status: "success", .. },
-    Err(err) => Outcome {
+    Err(failure) => Outcome {
       status: "failure",
-      error_code: f"{resource.OperationErrorCodeInternalFailure}",
-      message: err.Error(),
+      error_code: f"{sdk_code(failure.kind)}",
+      message: failure.message,
       ..
     },
   }

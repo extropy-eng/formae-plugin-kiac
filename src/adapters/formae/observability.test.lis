@@ -3,10 +3,11 @@
 // SPDX-License-Identifier: MIT
 
 import "go:context"
+
+import "domain"
 import "go:github.com/platform-engineering-labs/formae/pkg/plugin"
 import "go:time"
 import "go:github.com/platform-engineering-labs/formae/pkg/plugin/resource"
-import "go:errors"
 import "go:go.opentelemetry.io/otel/attribute"
 
 #[test("begin logs a debug start event")]
@@ -75,6 +76,8 @@ fn log_outcome_failure_logs_error() {
   assert recorder.logs.length() == 1
   assert recorder.logs[0].level == "error"
   assert recorder.logs[0].message == "delete failed"
+  assert recorder.logs[0].attrs[5] == "ServiceTimeout"
+  assert recorder.logs[0].attrs[9] == "dev"
 }
 
 #[test("log_outcome logs in progress at info")]
@@ -196,7 +199,10 @@ fn list_success_outcome() {
 
 #[test("a list error maps to failure with the error message")]
 fn list_failure_outcome() {
-  let outcome = outcome_from_list(Err(errors.New("kiac failed")))
+  let outcome = outcome_from_list(Err(domain.fail(
+    domain.ErrorKind.InvalidRequest,
+    "kiac failed",
+  )))
   assert outcome.status == "failure"
   assert outcome.message == "kiac failed"
 }
@@ -230,6 +236,8 @@ fn record_metrics_success() {
   assert recorder.metrics[0].value >= 1.0
   assert recorder.metrics[1].name == "kiac.operation_duration_ms"
   assert recorder.metrics[1].value >= 0.0
+  assert recorder.metrics[0].attrs[2] == "status=success"
+  assert recorder.metrics[1].attrs.length() == 2
 
   let attrs = operation_attrs("create", "KIAC::Cluster::Cluster", "success")
   assert attrs.length() == 3
@@ -260,6 +268,7 @@ fn record_metrics_failure() {
     )
   }
   assert recorder.metrics.length() == 2
+  assert recorder.metrics[0].attrs[2] == "status=failure"
   let attrs = operation_attrs("delete", "KIAC::Cluster::Cluster", "failure")
   assert attrs[2].Value.AsString() == "failure"
 }
