@@ -58,3 +58,28 @@ fn log_outcome_success_logs_info() {
   assert recorder.logs[0].level == "info"
   assert recorder.logs[0].message == "create succeeded"
 }
+
+#[test("log_outcome logs failure at error")]
+fn log_outcome_failure_logs_error() {
+  let mut recorder = new_recorder()
+  {
+    let ctx = plugin.WithLogger(context.Background(), &recorder)
+    log_outcome(
+      ctx,
+      Observed {
+        operation: "delete",
+        resource_type: "KIAC::Cluster::Cluster",
+        started_at: time.Now(),
+      },
+      Outcome {
+        status: "failure",
+        error_code: "ServiceTimeout",
+        message: "did not converge",
+        native_id: "dev",
+      },
+    )
+  }
+  assert recorder.logs.length() == 1
+  assert recorder.logs[0].level == "error"
+  assert recorder.logs[0].message == "delete failed"
+}

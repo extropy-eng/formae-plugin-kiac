@@ -38,20 +38,38 @@ pub fn log_outcome(
 ) {
   let duration_ms = time.Since(observed.started_at).Milliseconds()
   if let Some(log) = plugin.LoggerFromContext(ctx) {
-    log.Info(
-      f"{observed.operation} succeeded",
-      "resource_type",
-      observed.resource_type,
-      "status",
-      outcome.status,
-      "error_code",
-      outcome.error_code,
-      "message",
-      outcome.message,
-      "native_id",
-      outcome.native_id,
-      "duration_ms",
-      duration_ms,
-    )
+    if outcome.status == "failure" {
+      log.Error(
+        f"{observed.operation} failed",
+        "resource_type",
+        observed.resource_type,
+        "status",
+        outcome.status,
+        "error_code",
+        outcome.error_code,
+        "message",
+        outcome.message,
+        "native_id",
+        outcome.native_id,
+        "duration_ms",
+        duration_ms,
+      )
+    } else {
+      log.Info(
+        f"{observed.operation} succeeded",
+        "resource_type",
+        observed.resource_type,
+        "status",
+        outcome.status,
+        "error_code",
+        outcome.error_code,
+        "message",
+        outcome.message,
+        "native_id",
+        outcome.native_id,
+        "duration_ms",
+        duration_ms,
+      )
+    }
   }
 }
