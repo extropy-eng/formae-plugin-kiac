@@ -129,6 +129,10 @@ pub fn outcome_from_progress(
     Some(result) => {
       let status = if result.OperationStatus == resource.OperationStatusSuccess {
         "success"
+      } else if result.OperationStatus == resource.OperationStatusInProgress {
+        "in_progress"
+      } else if result.OperationStatus == resource.OperationStatusPending {
+        "in_progress"
       } else {
         "failure"
       }

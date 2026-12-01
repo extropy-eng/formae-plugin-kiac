@@ -159,3 +159,15 @@ fn progress_failure_outcome() {
   assert outcome.error_code == "ServiceTimeout"
   assert outcome.message == "did not converge"
 }
+
+#[test("an in-progress progress result maps to in progress")]
+fn progress_in_progress_outcome() {
+  let outcome = outcome_from_progress(Some(progress_result(
+    resource.OperationStatusInProgress,
+    resource.OperationErrorCodeNotSet,
+    "creating cluster dev",
+    "dev",
+  )))
+  assert outcome.status == "in_progress"
+  assert outcome.message == "creating cluster dev"
+}
