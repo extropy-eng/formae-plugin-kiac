@@ -253,6 +253,22 @@ impl Plugin {
     ctx: context.Context,
     request: Ref<resource.UpdateRequest>,
   ) -> Result<mut Ref<resource.UpdateResult>, error> {
+    let observed = begin(ctx, "update", request.ResourceType)
+    match self.update(ctx, request) {
+      Ok(updated) => {
+        let outcome = outcome_from_progress(updated.ProgressResult)
+        log_outcome(ctx, observed, outcome)
+        Ok(updated)
+      },
+      Err(err) => Err(err),
+    }
+  }
+
+  fn update(
+    self: mut Ref<Plugin>,
+    ctx: context.Context,
+    request: Ref<resource.UpdateRequest>,
+  ) -> Result<mut Ref<resource.UpdateResult>, error> {
     match request.ResourceType {
       TYPE_NODE => {
         let target = match parse_target(request.TargetConfig) {

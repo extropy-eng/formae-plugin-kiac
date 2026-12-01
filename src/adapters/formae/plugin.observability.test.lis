@@ -60,3 +60,39 @@ fn create_records_failure_metrics() -> Result<(), error> {
   assert recorder.metrics[1].name == "kiac.operation_duration_ms"
   Ok(())
 }
+
+#[test("update logs a start and a successful outcome")]
+fn update_logs_success() -> Result<(), error> {
+  let log_file = temp_file("args")?
+  let script = f"if [ \"$1\" = \"get\" ]; then
+    echo '{two_node_cluster_json()}'
+  else
+    printf '%s\\n' \"$*\" >> {log_file}
+  fi"
+  let path = fake_kiac(script)?
+  let mut subject = plugin_with_kiac(path)
+  let request = resource.UpdateRequest {
+    NativeID: "dev/kiac-dev-worker-1",
+    ResourceType: TYPE_NODE,
+    Label: "",
+    PriorProperties: raw_message("{\"state\":\"running\"}"),
+    DesiredProperties: raw_message(
+      "{\"clusterName\":\"dev\",\"name\":\"kiac-dev-worker-1\",\"state\":\"stopped\"}",
+    ),
+    PatchDocument: None,
+    TargetConfig: target_for(path),
+  }
+  let mut recorder = new_recorder()
+  {
+    let ctx = plugin.WithLogger(context.Background(), &recorder)
+    let result = subject.Update(ctx, &request)?
+    let Some(progress) = result.ProgressResult else {
+      assert false
+      return Ok(())
+    }
+    assert progress.NativeID == "dev/kiac-dev-worker-1"
+  }
+  assert recorder.logs.length() == 2
+  assert recorder.metrics.is_empty()
+  Ok(())
+}
