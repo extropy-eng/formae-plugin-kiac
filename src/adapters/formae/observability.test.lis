@@ -171,3 +171,15 @@ fn progress_in_progress_outcome() {
   assert outcome.status == "in_progress"
   assert outcome.message == "creating cluster dev"
 }
+
+#[test("a read without an error code maps to success")]
+fn read_success_outcome() {
+  let result = resource.ReadResult {
+    ResourceType: "KIAC::Cluster::Cluster",
+    Properties: "{}",
+    ErrorCode: resource.OperationErrorCodeNotSet,
+  }
+  let outcome = outcome_from_read(&result, "dev")
+  assert outcome.status == "success"
+  assert outcome.native_id == "dev"
+}

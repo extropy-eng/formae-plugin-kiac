@@ -151,3 +151,24 @@ pub fn outcome_from_progress(
     },
   }
 }
+
+pub fn outcome_from_read(
+  result: Ref<resource.ReadResult>,
+  native_id: string,
+) -> Outcome {
+  if result.ErrorCode == resource.OperationErrorCodeNotSet {
+    Outcome {
+      status: "success",
+      error_code: "",
+      message: "",
+      native_id,
+    }
+  } else {
+    Outcome {
+      status: "failure",
+      error_code: "",
+      message: "",
+      native_id,
+    }
+  }
+}
