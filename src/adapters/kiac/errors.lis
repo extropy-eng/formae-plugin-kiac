@@ -8,6 +8,16 @@ import "domain"
 
 pub fn classify_error(stderr: string) -> domain.ErrorKind {
   let rules = [
+    (
+      [
+        "connection refused",
+        "connection reset",
+        "no such host",
+        "network is unreachable",
+        "broken pipe",
+      ],
+      domain.ErrorKind.NetworkFailure,
+    ),
     (["already exist"], domain.ErrorKind.AlreadyExists),
     (["not found", "no such"], domain.ErrorKind.NotFound),
     (["timed out", "timeout"], domain.ErrorKind.ServiceTimeout),

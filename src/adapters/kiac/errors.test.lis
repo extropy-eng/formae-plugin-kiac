@@ -29,3 +29,9 @@ fn permission_stderr_maps_to_access_denied() {
 fn unknown_stderr_maps_to_internal_failure() {
   assert classify_error("unexpected") == domain.ErrorKind.InternalFailure
 }
+
+#[test("stderr containing connection refused maps to NetworkFailure")]
+fn connection_refused_stderr_maps_to_network_failure() {
+  assert classify_error("connection refused") ==
+  domain.ErrorKind.NetworkFailure
+}
