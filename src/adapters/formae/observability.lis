@@ -38,9 +38,16 @@ pub fn log_outcome(
 ) {
   let duration_ms = time.Since(observed.started_at).Milliseconds()
   if let Some(log) = plugin.LoggerFromContext(ctx) {
+    let message = if outcome.status == "failure" {
+      f"{observed.operation} failed"
+    } else if outcome.status == "in_progress" {
+      f"{observed.operation} in progress"
+    } else {
+      f"{observed.operation} succeeded"
+    }
     if outcome.status == "failure" {
       log.Error(
-        f"{observed.operation} failed",
+        message,
         "resource_type",
         observed.resource_type,
         "status",
@@ -56,7 +63,7 @@ pub fn log_outcome(
       )
     } else {
       log.Info(
-        f"{observed.operation} succeeded",
+        message,
         "resource_type",
         observed.resource_type,
         "status",

@@ -83,3 +83,28 @@ fn log_outcome_failure_logs_error() {
   assert recorder.logs[0].level == "error"
   assert recorder.logs[0].message == "delete failed"
 }
+
+#[test("log_outcome logs in progress at info")]
+fn log_outcome_in_progress_logs_info() {
+  let mut recorder = new_recorder()
+  {
+    let ctx = plugin.WithLogger(context.Background(), &recorder)
+    log_outcome(
+      ctx,
+      Observed {
+        operation: "create",
+        resource_type: "KIAC::Cluster::Cluster",
+        started_at: time.Now(),
+      },
+      Outcome {
+        status: "in_progress",
+        error_code: "",
+        message: "creating cluster dev",
+        native_id: "dev",
+      },
+    )
+  }
+  assert recorder.logs.length() == 1
+  assert recorder.logs[0].level == "info"
+  assert recorder.logs[0].message == "create in progress"
+}
