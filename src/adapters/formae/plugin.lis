@@ -322,6 +322,22 @@ impl Plugin {
     ctx: context.Context,
     request: Ref<resource.DeleteRequest>,
   ) -> Result<mut Ref<resource.DeleteResult>, error> {
+    let observed = begin(ctx, "delete", request.ResourceType)
+    match self.delete(ctx, request) {
+      Ok(deleted) => {
+        let outcome = outcome_from_progress(deleted.ProgressResult)
+        log_outcome(ctx, observed, outcome)
+        Ok(deleted)
+      },
+      Err(err) => Err(err),
+    }
+  }
+
+  fn delete(
+    self: mut Ref<Plugin>,
+    ctx: context.Context,
+    request: Ref<resource.DeleteRequest>,
+  ) -> Result<mut Ref<resource.DeleteResult>, error> {
     match request.ResourceType {
       TYPE_CLUSTER => {
         let target = match parse_target(request.TargetConfig) {
