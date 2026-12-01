@@ -1,0 +1,111 @@
+// © 2026 Extropy Engineering
+//
+// SPDX-License-Identifier: MIT
+
+import "go:github.com/platform-engineering-labs/formae/pkg/plugin"
+import "go:go.opentelemetry.io/otel/attribute"
+
+pub struct LogRecord {
+  pub level: string,
+  pub message: string,
+}
+
+pub struct MetricRecord {
+  pub name: string,
+  pub value: float64,
+}
+
+pub struct Recorder {
+  pub logs: mut Slice<LogRecord>,
+  pub metrics: mut Slice<MetricRecord>,
+}
+
+pub fn new_recorder() -> mut Recorder {
+  Recorder { logs: [], metrics: [] }
+}
+
+impl Recorder {
+  #[allow(non_snake_case_function)]
+  pub fn Debug(
+    self: mut Ref<Recorder>,
+    msg: string,
+    _attrs: VarArgs<Unknown>,
+  ) {
+    self.logs = self.logs.append(LogRecord { level: "debug", message: msg })
+  }
+
+  #[allow(non_snake_case_function)]
+  pub fn Info(
+    self: mut Ref<Recorder>,
+    msg: string,
+    _attrs: VarArgs<Unknown>,
+  ) {
+    self.logs = self.logs.append(LogRecord { level: "info", message: msg })
+  }
+
+  #[allow(non_snake_case_function)]
+  pub fn Warn(
+    self: mut Ref<Recorder>,
+    msg: string,
+    _attrs: VarArgs<Unknown>,
+  ) {
+    self.logs = self.logs.append(LogRecord { level: "warn", message: msg })
+  }
+
+  #[allow(non_snake_case_function)]
+  pub fn Error(
+    self: mut Ref<Recorder>,
+    msg: string,
+    _attrs: VarArgs<Unknown>,
+  ) {
+    self.logs = self.logs.append(LogRecord { level: "error", message: msg })
+  }
+
+  #[allow(non_snake_case_function)]
+  pub fn With(
+    self: mut Ref<Recorder>,
+    _attrs: VarArgs<Unknown>,
+  ) -> Option<plugin.Logger> {
+    None
+  }
+
+  #[allow(non_snake_case_function)]
+  pub fn Counter(
+    self: mut Ref<Recorder>,
+    name: string,
+    value: int64,
+    _attrs: VarArgs<attribute.KeyValue>,
+  ) {
+    self.metrics = self.metrics.append(MetricRecord { name, value: value as float64 })
+  }
+
+  #[allow(non_snake_case_function)]
+  pub fn Gauge(
+    self: mut Ref<Recorder>,
+    name: string,
+    value: float64,
+    _attrs: VarArgs<attribute.KeyValue>,
+  ) {
+    self.metrics = self.metrics.append(MetricRecord { name, value })
+  }
+
+  #[allow(non_snake_case_function)]
+  pub fn Histogram(
+    self: mut Ref<Recorder>,
+    name: string,
+    value: float64,
+    _attrs: VarArgs<attribute.KeyValue>,
+  ) {
+    self.metrics = self.metrics.append(MetricRecord { name, value })
+  }
+
+  #[allow(non_snake_case_function)]
+  pub fn UpDownCounter(
+    self: mut Ref<Recorder>,
+    name: string,
+    value: int64,
+    _attrs: VarArgs<attribute.KeyValue>,
+  ) {
+    self.metrics = self.metrics.append(MetricRecord { name, value: value as float64 })
+  }
+}

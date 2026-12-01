@@ -1,0 +1,20 @@
+// © 2026 Extropy Engineering
+//
+// SPDX-License-Identifier: MIT
+
+import "go:context"
+import "go:github.com/platform-engineering-labs/formae/pkg/plugin"
+
+#[test("begin logs a debug start event")]
+fn begin_logs_debug_start() {
+  let mut recorder = new_recorder()
+  {
+    let ctx = plugin.WithLogger(context.Background(), &recorder)
+    let _ = begin(ctx, "create", "KIAC::Cluster::Cluster")
+  }
+  assert recorder.logs.length() == 1
+  assert recorder.logs[0].level == "debug"
+  assert recorder.logs[0].message == "create started"
+
+  let _ = begin(context.Background(), "create", "KIAC::Cluster::Cluster")
+}

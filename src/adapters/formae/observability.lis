@@ -1,0 +1,25 @@
+// © 2026 Extropy Engineering
+//
+// SPDX-License-Identifier: MIT
+
+import "go:context"
+import "go:time"
+
+import "go:github.com/platform-engineering-labs/formae/pkg/plugin"
+
+pub struct Observed {
+  pub operation: string,
+  pub resource_type: string,
+  pub started_at: time.Time,
+}
+
+pub fn begin(
+  ctx: context.Context,
+  operation: string,
+  resource_type: string,
+) -> Observed {
+  if let Some(log) = plugin.LoggerFromContext(ctx) {
+    log.Debug(f"{operation} started", "resource_type", resource_type)
+  }
+  Observed { operation, resource_type, started_at: time.Now() }
+}
