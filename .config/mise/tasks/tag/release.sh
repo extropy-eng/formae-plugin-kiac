@@ -55,14 +55,20 @@ if ! git diff --quiet || ! git diff --cached --quiet; then
   exit 1
 fi
 
-if [ "$move_mode" -eq 1 ]; then
-  message=$(git for-each-ref "refs/tags/$tag" --format='%(contents)')
-else
-  tag_message=$(git cliff --tag "$tag" --strip all --unreleased)
-  message=$(printf '%s\n' "$tag_message" | tail -n +3)
-fi
+message=$(awk -v version="$version" '
+  index($0, "## [" version "]") == 1 { found=1; print; next }
+  found && /^## / { exit }
+  found { print }
+' CHANGELOG.md | sed -E \
+  -e 's/^#{1,6}[[:space:]]+//' \
+  -e 's/!\[([^]]*)\]\([^)]*\)/\1/g' \
+  -e 's/\[([^]]*)\]\([^)]*\)/\1/g' \
+  -e 's/`([^`]*)`/\1/g' \
+  -e 's/\*\*([^*]+)\*\*/\1/g' \
+  -e 's/\*([^*]+)\*/\1/g')
 if [ -z "$message" ]; then
-  message="Release $tag"
+  echo "CHANGELOG.md has no section for version $version; run: mise run update:changelog" >&2
+  exit 1
 fi
 
 if [ "$move_mode" -eq 1 ] && [ -t 0 ]; then
@@ -114,18 +120,14 @@ build:
 EOF
 
 git -C "$worktree" add -A
-git -C "$worktree" commit --message "chore(release): $tag
-
-Assisted-by: DeepSeek V4.1 Flash <noreply@deepseek.com>
-Assisted-by: OpenCode <noreply@opencode.ai>
-Methodology: Superpowers <https://github.com/obra/superpowers>"
+git -C "$worktree" commit --message "chore(release): $tag"
 
 if [ "$move_mode" -eq 1 ] && [ "$tag_type" != "tag" ]; then
   git -C "$worktree" tag --force "$tag"
 elif [ "$move_mode" -eq 1 ]; then
-  git -C "$worktree" tag --force --sign --message "$message" "$tag"
+  git -C "$worktree" tag --force --sign --cleanup=whitespace --message "$message" "$tag"
 else
-  git -C "$worktree" tag --sign --message "$message" "$tag"
+  git -C "$worktree" tag --sign --cleanup=whitespace --message "$message" "$tag"
 fi
 
 git worktree remove --force "$worktree"
