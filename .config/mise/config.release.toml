@@ -7,11 +7,12 @@ description = "updates the changelog"
 run = "git cliff --tag v{{ vars.plugin_version }} --unreleased --prepend CHANGELOG.md"
 
 [tasks."tag:release"]
-description = "tags a release"
-run = "sh .config/mise/tasks/tag/release.sh"
-
-[tasks."tag:move"]
-description = "moves an existing tag to HEAD, preserving its message"
-usage = 'arg "<tag>" help="tag to move"'
-confirm = "Move tag {{ usage.tag }} to HEAD?"
-run = "sh .config/mise/tasks/tag/move.sh"
+description = "creates a release tag, or moves an existing one with --move"
+usage = 'flag "--move <tag>" { help "move an existing tag instead of creating one" }'
+run = """
+  if [ -n "{{ usage.move }}" ]; then
+    sh .config/mise/tasks/tag/release.sh --move "{{ usage.move }}"
+  else
+    sh .config/mise/tasks/tag/release.sh
+  fi
+"""

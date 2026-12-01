@@ -110,6 +110,32 @@ formae project init --include kiac@local
 The `@local` suffix tells formae to resolve the schema from the local plugin directory
 instead of resolving it from the Formae Hub.
 
+## Release a version
+
+Update `CHANGELOG.md` and the `version` in `formae-plugin.pkl` first. The tag
+message is taken from the matching `## [<version>]` section, with Markdown
+headings, links, and emphasis removed because GitHub renders tag messages as
+plain text.
+
+```bash
+mise run tag:release
+```
+
+The task requires a clean tracked worktree. It emits Go, creates a detached
+worktree at `HEAD`, copies the generated Go into it, adds a generated Makefile,
+commits, tags that child commit, removes the worktree, and pushes the tag.
+Trunk stays Lisette-only; only the tagged commit carries root Go.
+
+If a tag exists but its hub build failed before publishing, rebuild it from the
+current trunk commit:
+
+```bash
+mise run tag:release --move vX.Y.Z
+```
+
+A tag that already published successfully must not be moved. Publish a new
+version instead.
+
 ## Tests
 
 The test suite uses a fake `kiac` shell script. It covers CLI argument construction,
