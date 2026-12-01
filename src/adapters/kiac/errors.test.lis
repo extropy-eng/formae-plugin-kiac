@@ -25,8 +25,7 @@ fn permission_stderr_maps_to_access_denied() {
   assert classify_error("permission denied") == domain.ErrorKind.AccessDenied
 }
 
-#[test("unrecognized stderr maps to GeneralServiceException")]
-fn unknown_stderr_maps_to_general_service_exception() {
-  assert classify_error("unexpected") ==
-  domain.ErrorKind.GeneralServiceException
+#[test("unrecognized stderr maps to InternalFailure")]
+fn unknown_stderr_maps_to_internal_failure() {
+  assert classify_error("unexpected") == domain.ErrorKind.InternalFailure
 }

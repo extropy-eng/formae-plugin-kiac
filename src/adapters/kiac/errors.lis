@@ -16,5 +16,5 @@ pub fn classify_error(stderr: string) -> domain.ErrorKind {
   let lowercase_error = strings.ToLower(stderr)
   rules
     .find(|rule| rule.0.any(|needle| lowercase_error.contains(needle)))
-    .map_or(domain.ErrorKind.GeneralServiceException, |rule| rule.1)
+    .map_or(domain.ErrorKind.InternalFailure, |rule| rule.1)
 }
