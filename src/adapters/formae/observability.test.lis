@@ -183,3 +183,15 @@ fn read_success_outcome() {
   assert outcome.status == "success"
   assert outcome.native_id == "dev"
 }
+
+#[test("a read error code maps to failure")]
+fn read_failure_outcome() {
+  let result = resource.ReadResult {
+    ResourceType: "KIAC::Cluster::Cluster",
+    Properties: "",
+    ErrorCode: resource.OperationErrorCodeNotFound,
+  }
+  let outcome = outcome_from_read(&result, "dev")
+  assert outcome.status == "failure"
+  assert outcome.error_code == "NotFound"
+}

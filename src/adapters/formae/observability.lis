@@ -166,7 +166,7 @@ pub fn outcome_from_read(
   } else {
     Outcome {
       status: "failure",
-      error_code: "",
+      error_code: f"{result.ErrorCode}",
       message: "",
       native_id,
     }
