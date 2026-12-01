@@ -123,6 +123,7 @@ fn log_at(
   }
 }
 
+#[allow(manual_map_or)]
 pub fn outcome_from_progress(
   progress: Option<mut Ref<resource.ProgressResult>>,
 ) -> Outcome {
@@ -144,12 +145,7 @@ pub fn outcome_from_progress(
         native_id: result.NativeID,
       }
     },
-    None => Outcome {
-      status: "failure",
-      error_code: "",
-      message: "",
-      native_id: "",
-    },
+    None => Outcome { status: "failure", .. },
   }
 }
 
@@ -158,18 +154,13 @@ pub fn outcome_from_read(
   native_id: string,
 ) -> Outcome {
   if result.ErrorCode == resource.OperationErrorCodeNotSet {
-    Outcome {
-      status: "success",
-      error_code: "",
-      message: "",
-      native_id,
-    }
+    Outcome { status: "success", native_id, .. }
   } else {
     Outcome {
       status: "failure",
       error_code: f"{result.ErrorCode}",
-      message: "",
       native_id,
+      ..
     }
   }
 }
@@ -178,17 +169,12 @@ pub fn outcome_from_list(
   result: Result<mut Ref<resource.ListResult>, error>,
 ) -> Outcome {
   match result {
-    Ok(_) => Outcome {
-      status: "success",
-      error_code: "",
-      message: "",
-      native_id: "",
-    },
+    Ok(_) => Outcome { status: "success", .. },
     Err(err) => Outcome {
       status: "failure",
       error_code: f"{resource.OperationErrorCodeInternalFailure}",
       message: err.Error(),
-      native_id: "",
+      ..
     },
   }
 }
@@ -196,11 +182,12 @@ pub fn outcome_from_list(
 pub fn operation_attrs(
   operation: string,
   resource_type: string,
+  status: string,
 ) -> Slice<attribute.KeyValue> {
   [
     attribute.String("operation", operation),
     attribute.String("resource_type", resource_type),
-    attribute.String("status", "success"),
+    attribute.String("status", status),
   ]
 }
 
@@ -217,13 +204,14 @@ pub fn duration_attrs(
 pub fn record_metrics(
   ctx: context.Context,
   observed: Observed,
-  _outcome: Outcome,
+  outcome: Outcome,
 ) {
   let duration_ms = time.Since(observed.started_at).Milliseconds()
   if let Some(metrics) = plugin.MetricsFromContext(ctx) {
     let counter_attrs = operation_attrs(
       observed.operation,
       observed.resource_type,
+      outcome.status,
     )
     let histogram_attrs = duration_attrs(
       observed.operation,

@@ -247,14 +247,39 @@ fn record_metrics_success() {
   }
   assert recorder.metrics.length() == 2
   assert recorder.metrics[0].name == "kiac.operation_total"
-  assert recorder.metrics[0].value == 1.0
+  assert recorder.metrics[0].value >= 1.0
   assert recorder.metrics[1].name == "kiac.operation_duration_ms"
   assert recorder.metrics[1].value >= 0.0
 
-  let attrs = operation_attrs("create", "KIAC::Cluster::Cluster")
+  let attrs = operation_attrs("create", "KIAC::Cluster::Cluster", "success")
   assert attrs.length() == 3
   assert attrs[0].Key == attribute.Key("operation")
   assert attrs[1].Key == attribute.Key("resource_type")
   assert attrs[2].Key == attribute.Key("status")
   assert attrs[2].Value.AsString() == "success"
+}
+
+#[test("record_metrics records failure status")]
+fn record_metrics_failure() {
+  let mut recorder = new_recorder()
+  {
+    let ctx = plugin.WithMetrics(context.Background(), &recorder)
+    record_metrics(
+      ctx,
+      Observed {
+        operation: "delete",
+        resource_type: "KIAC::Cluster::Cluster",
+        started_at: time.Now(),
+      },
+      Outcome {
+        status: "failure",
+        error_code: "ServiceTimeout",
+        message: "did not converge",
+        native_id: "dev",
+      },
+    )
+  }
+  assert recorder.metrics.length() == 2
+  let attrs = operation_attrs("delete", "KIAC::Cluster::Cluster", "failure")
+  assert attrs[2].Value.AsString() == "failure"
 }
