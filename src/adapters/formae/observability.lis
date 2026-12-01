@@ -23,3 +23,35 @@ pub fn begin(
   }
   Observed { operation, resource_type, started_at: time.Now() }
 }
+
+pub struct Outcome {
+  pub status: string,
+  pub error_code: string,
+  pub message: string,
+  pub native_id: string,
+}
+
+pub fn log_outcome(
+  ctx: context.Context,
+  observed: Observed,
+  outcome: Outcome,
+) {
+  let duration_ms = time.Since(observed.started_at).Milliseconds()
+  if let Some(log) = plugin.LoggerFromContext(ctx) {
+    log.Info(
+      f"{observed.operation} succeeded",
+      "resource_type",
+      observed.resource_type,
+      "status",
+      outcome.status,
+      "error_code",
+      outcome.error_code,
+      "message",
+      outcome.message,
+      "native_id",
+      outcome.native_id,
+      "duration_ms",
+      duration_ms,
+    )
+  }
+}

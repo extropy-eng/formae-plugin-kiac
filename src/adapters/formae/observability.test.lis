@@ -4,6 +4,7 @@
 
 import "go:context"
 import "go:github.com/platform-engineering-labs/formae/pkg/plugin"
+import "go:time"
 
 #[test("begin logs a debug start event")]
 fn begin_logs_debug_start() {
@@ -17,4 +18,43 @@ fn begin_logs_debug_start() {
   assert recorder.logs[0].message == "create started"
 
   let _ = begin(context.Background(), "create", "KIAC::Cluster::Cluster")
+}
+
+#[test("log_outcome logs success at info")]
+fn log_outcome_success_logs_info() {
+  let mut recorder = new_recorder()
+  {
+    let ctx = plugin.WithLogger(context.Background(), &recorder)
+    log_outcome(
+      ctx,
+      Observed {
+        operation: "create",
+        resource_type: "KIAC::Cluster::Cluster",
+        started_at: time.Now(),
+      },
+      Outcome {
+        status: "success",
+        error_code: "",
+        message: "",
+        native_id: "dev",
+      },
+    )
+    log_outcome(
+      context.Background(),
+      Observed {
+        operation: "create",
+        resource_type: "KIAC::Cluster::Cluster",
+        started_at: time.Now(),
+      },
+      Outcome {
+        status: "success",
+        error_code: "",
+        message: "",
+        native_id: "dev",
+      },
+    )
+  }
+  assert recorder.logs.length() == 1
+  assert recorder.logs[0].level == "info"
+  assert recorder.logs[0].message == "create succeeded"
 }
