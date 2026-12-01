@@ -6,6 +6,7 @@ import "go:context"
 import "go:github.com/platform-engineering-labs/formae/pkg/plugin"
 import "go:time"
 import "go:github.com/platform-engineering-labs/formae/pkg/plugin/resource"
+import "go:errors"
 
 #[test("begin logs a debug start event")]
 fn begin_logs_debug_start() {
@@ -200,4 +201,11 @@ fn read_failure_outcome() {
 fn list_success_outcome() {
   let outcome = outcome_from_list(Ok(list_result(["a", "b"])))
   assert outcome.status == "success"
+}
+
+#[test("a list error maps to failure with the error message")]
+fn list_failure_outcome() {
+  let outcome = outcome_from_list(Err(errors.New("kiac failed")))
+  assert outcome.status == "failure"
+  assert outcome.message == "kiac failed"
 }

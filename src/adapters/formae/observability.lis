@@ -183,10 +183,10 @@ pub fn outcome_from_list(
       message: "",
       native_id: "",
     },
-    Err(_) => Outcome {
+    Err(err) => Outcome {
       status: "failure",
-      error_code: "",
-      message: "",
+      error_code: f"{resource.OperationErrorCodeInternalFailure}",
+      message: err.Error(),
       native_id: "",
     },
   }
