@@ -14,6 +14,18 @@ fn plugin_advertises_namespace_rate_limit() {
   assert rate_limit.MaxRequestsPerSecondForNamespace == 1
 }
 
+#[test("the plugin excludes cluster-owned nodes from discovery")]
+fn plugin_excludes_cluster_owned_nodes() {
+  let plugin = plugin_with_kiac("/bin/true")
+  let filters = plugin.DiscoveryFilters()
+  assert filters.length() == 1
+  let filter = filters[0]
+  assert filter.ResourceTypes.equals([TYPE_NODE])
+  assert filter.Conditions.length() == 1
+  assert filter.Conditions[0].PropertyPath == "$.id"
+  assert filter.Conditions[0].PropertyValue.is_empty()
+}
+
 #[test("an unsupported read resource type is an invalid request")]
 fn unsupported_read_is_invalid_request() -> Result<(), error> {
   let mut plugin = plugin_with_kiac("/bin/true")

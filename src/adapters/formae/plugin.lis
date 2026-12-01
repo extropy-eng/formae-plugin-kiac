@@ -43,9 +43,21 @@ impl Plugin {
     }
   }
 
+  // Nodes are created and destroyed with their cluster, so discovery must
+  // not offer them for import.
   #[allow(non_snake_case_function)]
   pub fn DiscoveryFilters(self) -> Slice<model.MatchFilter> {
-    []
+    [
+      model.MatchFilter {
+        ResourceTypes: [TYPE_NODE],
+        Conditions: [
+          model.FilterCondition {
+            PropertyPath: "$.id",
+            PropertyValue: "",
+          },
+        ],
+      },
+    ]
   }
 
   #[allow(non_snake_case_function)]
