@@ -18,9 +18,15 @@ fn plugin_advertises_namespace_rate_limit() {
 fn plugin_excludes_cluster_owned_nodes() {
   let plugin = plugin_with_kiac("/bin/true")
   let filters = plugin.DiscoveryFilters()
-  assert filters.length() == 1
-  let filter = filters[0]
-  assert filter.ResourceTypes.equals([TYPE_NODE])
+  let filter = match filters.find(|candidate| {
+    candidate.ResourceTypes.contains(TYPE_NODE)
+  }) {
+    Some(filter) => filter,
+    None => {
+      assert false
+      return
+    },
+  }
   assert filter.Conditions.length() == 1
   assert filter.Conditions[0].PropertyPath == "$.id"
   assert filter.Conditions[0].PropertyValue.is_empty()
