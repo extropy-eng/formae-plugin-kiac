@@ -146,3 +146,25 @@ fn delete_logs_success() -> Result<(), error> {
   assert recorder.metrics.is_empty()
   Ok(())
 }
+
+#[test("delete records metrics for a failure")]
+fn delete_records_failure_metrics() -> Result<(), error> {
+  let mut subject = plugin_with_kiac("/bin/true")
+  let request = resource.DeleteRequest {
+    NativeID: "dev",
+    ResourceType: "KIAC::Unsupported::Type",
+    TargetConfig: raw_message("{}"),
+  }
+  let mut recorder = new_recorder()
+  {
+    let ctx = plugin.WithMetrics(context.Background(), &recorder)
+    let result = subject.Delete(ctx, &request)?
+    let Some(progress) = result.ProgressResult else {
+      assert false
+      return Ok(())
+    }
+    assert progress.OperationStatus == resource.OperationStatusFailure
+  }
+  assert recorder.metrics.length() == 2
+  Ok(())
+}

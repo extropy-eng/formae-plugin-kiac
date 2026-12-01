@@ -327,6 +327,7 @@ impl Plugin {
       Ok(deleted) => {
         let outcome = outcome_from_progress(deleted.ProgressResult)
         log_outcome(ctx, observed, outcome)
+        record_metrics(ctx, observed, outcome)
         Ok(deleted)
       },
       Err(err) => Err(err),
