@@ -195,6 +195,10 @@ class Cluster extends formae.Resource {
     parentProperty = "name"
     childProperty = "clusterName"
   }
+  listParam = new formae.ListProperty {
+    parentProperty = "name"
+    listParameter = "clusterName"
+  }
 }
 class Node extends formae.Resource {
   fixed hidden type: String = "KIAC::Cluster::Node"

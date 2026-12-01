@@ -5,7 +5,8 @@
  * every field is createOnly, so this fixture changes `workers` from 1 to 2
  * and therefore exercises replace semantics rather than in-place update.
  *
- * In-place update is covered by KIAC::Cluster::Node.state (see node.go).
+ * In-place node update is covered by the node update SDK test in
+ * src/adapters/formae/plugin.node.update.test.lis.
  */
 amends "@formae/forma.pkl"
 import "@formae/formae.pkl"
