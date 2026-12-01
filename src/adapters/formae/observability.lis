@@ -134,8 +134,8 @@ pub fn outcome_from_progress(
       }
       Outcome {
         status,
-        error_code: "",
-        message: "",
+        error_code: f"{result.ErrorCode}",
+        message: result.StatusMessage,
         native_id: result.NativeID,
       }
     },

@@ -146,3 +146,16 @@ fn progress_success_outcome() {
   assert outcome.status == "success"
   assert outcome.native_id == "dev"
 }
+
+#[test("a failed progress result maps to failure")]
+fn progress_failure_outcome() {
+  let outcome = outcome_from_progress(Some(progress_result(
+    resource.OperationStatusFailure,
+    resource.OperationErrorCodeServiceTimeout,
+    "did not converge",
+    "dev",
+  )))
+  assert outcome.status == "failure"
+  assert outcome.error_code == "ServiceTimeout"
+  assert outcome.message == "did not converge"
+}
