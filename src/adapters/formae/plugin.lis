@@ -454,11 +454,13 @@ impl Plugin {
       Ok(listed) => {
         let outcome = outcome_from_list(Ok(listed))
         log_outcome(ctx, observed, outcome)
+        record_metrics(ctx, observed, outcome)
         Ok(listed)
       },
       Err(err) => {
         let outcome = outcome_from_list(Err(err))
         log_outcome(ctx, observed, outcome)
+        record_metrics(ctx, observed, outcome)
         Err(err)
       },
     }

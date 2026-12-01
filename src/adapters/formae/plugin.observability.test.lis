@@ -231,3 +231,23 @@ fn list_logs_failure() -> Result<(), error> {
   assert recorder.metrics.is_empty()
   Ok(())
 }
+
+#[test("list records metrics for a success")]
+fn list_records_success_metrics() -> Result<(), error> {
+  let raw = "[{\"name\": \"a\", \"nodes\": []}]"
+  let path = fake_kiac(f"echo '{raw}'")?
+  let mut subject = plugin_with_kiac(path)
+  let request = resource.ListRequest {
+    ResourceType: TYPE_CLUSTER,
+    TargetConfig: target_for(path),
+    ..,
+  }
+  let mut recorder = new_recorder()
+  {
+    let ctx = plugin.WithMetrics(context.Background(), &recorder)
+    let result = subject.List(ctx, &request)?
+    assert result.NativeIDs.equals(["a"])
+  }
+  assert recorder.metrics.length() == 2
+  Ok(())
+}
