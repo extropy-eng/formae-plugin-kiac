@@ -20,6 +20,7 @@ pub fn sdk_code(kind: domain.ErrorKind) -> resource.OperationErrorCode {
     domain.ErrorKind.DependencyFailure => resource.OperationErrorCodeDependencyFailure,
     domain.ErrorKind.AlreadyExists => resource.OperationErrorCodeAlreadyExists,
     domain.ErrorKind.ServiceTimeout => resource.OperationErrorCodeServiceTimeout,
+    domain.ErrorKind.NetworkFailure => resource.OperationErrorCodeNetworkFailure,
     domain.ErrorKind.AccessDenied => resource.OperationErrorCodeAccessDenied,
     domain.ErrorKind.GeneralServiceException => resource.OperationErrorCodeGeneralServiceException,
     domain.ErrorKind.NotUpdatable => resource.OperationErrorCodeNotUpdatable,

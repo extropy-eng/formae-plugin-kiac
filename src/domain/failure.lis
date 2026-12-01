@@ -8,6 +8,7 @@ pub enum ErrorKind {
   DependencyFailure,
   AlreadyExists,
   ServiceTimeout,
+  NetworkFailure,
   AccessDenied,
   GeneralServiceException,
   NotUpdatable,

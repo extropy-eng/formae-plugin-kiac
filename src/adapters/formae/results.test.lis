@@ -19,6 +19,12 @@ fn error_kinds_map_to_sdk_codes() {
   resource.OperationErrorCodeNotUpdatable
 }
 
+#[test("a network failure maps to the SDK network code")]
+fn network_failure_maps_to_sdk_code() {
+  assert sdk_code(domain.ErrorKind.NetworkFailure) ==
+  resource.OperationErrorCodeNetworkFailure
+}
+
 #[test("an in-progress create result carries the native id and message")]
 fn in_progress_create_carries_native_id() {
   let result = create_result(
