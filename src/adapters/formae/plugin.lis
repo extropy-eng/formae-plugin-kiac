@@ -64,6 +64,7 @@ impl Plugin {
       Ok(created) => {
         let outcome = outcome_from_progress(created.ProgressResult)
         log_outcome(ctx, observed, outcome)
+        record_metrics(ctx, observed, outcome)
         Ok(created)
       },
       Err(err) => Err(err),

@@ -34,3 +34,29 @@ fn create_logs_success() -> Result<(), error> {
   assert recorder.metrics.is_empty()
   Ok(())
 }
+
+#[test("create records metrics for a failure")]
+fn create_records_failure_metrics() -> Result<(), error> {
+  let path = fake_kiac("/bin/true")?
+  let mut subject = plugin_with_kiac(path)
+  let request = resource.CreateRequest {
+    ResourceType: TYPE_NODE,
+    Label: "",
+    Properties: raw_message("{"),
+    TargetConfig: target_for(path),
+  }
+  let mut recorder = new_recorder()
+  {
+    let ctx = plugin.WithMetrics(context.Background(), &recorder)
+    let result = subject.Create(ctx, &request)?
+    let Some(progress) = result.ProgressResult else {
+      assert false
+      return Ok(())
+    }
+    assert progress.OperationStatus == resource.OperationStatusFailure
+  }
+  assert recorder.metrics.length() == 2
+  assert recorder.metrics[0].name == "kiac.operation_total"
+  assert recorder.metrics[1].name == "kiac.operation_duration_ms"
+  Ok(())
+}
