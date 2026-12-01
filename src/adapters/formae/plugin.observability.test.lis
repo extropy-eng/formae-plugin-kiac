@@ -190,3 +190,23 @@ fn read_logs_success() -> Result<(), error> {
   assert recorder.metrics.is_empty()
   Ok(())
 }
+
+#[test("read records metrics for a failure")]
+fn read_records_failure_metrics() -> Result<(), error> {
+  let path = fake_kiac(f"echo '{two_node_cluster_json()}'")?
+  let mut subject = plugin_with_kiac(path)
+  let request = resource.ReadRequest {
+    NativeID: "dev/missing",
+    ResourceType: TYPE_NODE,
+    TargetConfig: target_for(path),
+    PriorProperties: raw_message(""),
+  }
+  let mut recorder = new_recorder()
+  {
+    let ctx = plugin.WithMetrics(context.Background(), &recorder)
+    let result = subject.Read(ctx, &request)?
+    assert result.ErrorCode == resource.OperationErrorCodeNotFound
+  }
+  assert recorder.metrics.length() == 2
+  Ok(())
+}

@@ -172,6 +172,7 @@ impl Plugin {
       Ok(read) => {
         let outcome = outcome_from_read(read, request.NativeID)
         log_outcome(ctx, observed, outcome)
+        record_metrics(ctx, observed, outcome)
         Ok(read)
       },
       Err(err) => Err(err),
