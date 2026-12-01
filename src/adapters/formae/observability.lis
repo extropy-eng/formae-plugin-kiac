@@ -172,3 +172,22 @@ pub fn outcome_from_read(
     }
   }
 }
+
+pub fn outcome_from_list(
+  result: Result<mut Ref<resource.ListResult>, error>,
+) -> Outcome {
+  match result {
+    Ok(_) => Outcome {
+      status: "success",
+      error_code: "",
+      message: "",
+      native_id: "",
+    },
+    Err(_) => Outcome {
+      status: "failure",
+      error_code: "",
+      message: "",
+      native_id: "",
+    },
+  }
+}

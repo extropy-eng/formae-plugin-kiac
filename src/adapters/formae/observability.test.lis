@@ -195,3 +195,9 @@ fn read_failure_outcome() {
   assert outcome.status == "failure"
   assert outcome.error_code == "NotFound"
 }
+
+#[test("a successful list maps to success")]
+fn list_success_outcome() {
+  let outcome = outcome_from_list(Ok(list_result(["a", "b"])))
+  assert outcome.status == "success"
+}
