@@ -96,3 +96,30 @@ fn update_logs_success() -> Result<(), error> {
   assert recorder.metrics.is_empty()
   Ok(())
 }
+
+#[test("update records metrics for a failure")]
+fn update_records_failure_metrics() -> Result<(), error> {
+  let path = fake_kiac("/bin/true")?
+  let mut subject = plugin_with_kiac(path)
+  let request = resource.UpdateRequest {
+    NativeID: "dev/kiac-dev-worker-1",
+    ResourceType: TYPE_NODE,
+    Label: "",
+    PriorProperties: raw_message("{\"state\":\"running\"}"),
+    DesiredProperties: raw_message("{"),
+    PatchDocument: None,
+    TargetConfig: target_for(path),
+  }
+  let mut recorder = new_recorder()
+  {
+    let ctx = plugin.WithMetrics(context.Background(), &recorder)
+    let result = subject.Update(ctx, &request)?
+    let Some(progress) = result.ProgressResult else {
+      assert false
+      return Ok(())
+    }
+    assert progress.OperationStatus == resource.OperationStatusFailure
+  }
+  assert recorder.metrics.length() == 2
+  Ok(())
+}
