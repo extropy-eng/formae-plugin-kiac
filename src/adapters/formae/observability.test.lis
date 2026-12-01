@@ -7,6 +7,7 @@ import "go:github.com/platform-engineering-labs/formae/pkg/plugin"
 import "go:time"
 import "go:github.com/platform-engineering-labs/formae/pkg/plugin/resource"
 import "go:errors"
+import "go:go.opentelemetry.io/otel/attribute"
 
 #[test("begin logs a debug start event")]
 fn begin_logs_debug_start() {
@@ -208,4 +209,52 @@ fn list_failure_outcome() {
   let outcome = outcome_from_list(Err(errors.New("kiac failed")))
   assert outcome.status == "failure"
   assert outcome.message == "kiac failed"
+}
+
+#[test("record_metrics records success counter and histogram")]
+fn record_metrics_success() {
+  let mut recorder = new_recorder()
+  {
+    let ctx = plugin.WithMetrics(context.Background(), &recorder)
+    record_metrics(
+      ctx,
+      Observed {
+        operation: "create",
+        resource_type: "KIAC::Cluster::Cluster",
+        started_at: time.Now(),
+      },
+      Outcome {
+        status: "success",
+        error_code: "",
+        message: "",
+        native_id: "dev",
+      },
+    )
+    record_metrics(
+      context.Background(),
+      Observed {
+        operation: "create",
+        resource_type: "KIAC::Cluster::Cluster",
+        started_at: time.Now(),
+      },
+      Outcome {
+        status: "success",
+        error_code: "",
+        message: "",
+        native_id: "dev",
+      },
+    )
+  }
+  assert recorder.metrics.length() == 2
+  assert recorder.metrics[0].name == "kiac.operation_total"
+  assert recorder.metrics[0].value == 1.0
+  assert recorder.metrics[1].name == "kiac.operation_duration_ms"
+  assert recorder.metrics[1].value >= 0.0
+
+  let attrs = operation_attrs("create", "KIAC::Cluster::Cluster")
+  assert attrs.length() == 3
+  assert attrs[0].Key == attribute.Key("operation")
+  assert attrs[1].Key == attribute.Key("resource_type")
+  assert attrs[2].Key == attribute.Key("status")
+  assert attrs[2].Value.AsString() == "success"
 }

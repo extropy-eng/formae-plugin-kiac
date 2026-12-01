@@ -6,6 +6,7 @@ import "go:context"
 import "go:time"
 
 import "go:github.com/platform-engineering-labs/formae/pkg/plugin"
+import "go:go.opentelemetry.io/otel/attribute"
 import "go:github.com/platform-engineering-labs/formae/pkg/plugin/resource"
 
 pub struct Observed {
@@ -189,5 +190,50 @@ pub fn outcome_from_list(
       message: err.Error(),
       native_id: "",
     },
+  }
+}
+
+pub fn operation_attrs(
+  operation: string,
+  resource_type: string,
+) -> Slice<attribute.KeyValue> {
+  [
+    attribute.String("operation", operation),
+    attribute.String("resource_type", resource_type),
+    attribute.String("status", "success"),
+  ]
+}
+
+pub fn duration_attrs(
+  operation: string,
+  resource_type: string,
+) -> Slice<attribute.KeyValue> {
+  [
+    attribute.String("operation", operation),
+    attribute.String("resource_type", resource_type),
+  ]
+}
+
+pub fn record_metrics(
+  ctx: context.Context,
+  observed: Observed,
+  _outcome: Outcome,
+) {
+  let duration_ms = time.Since(observed.started_at).Milliseconds()
+  if let Some(metrics) = plugin.MetricsFromContext(ctx) {
+    let counter_attrs = operation_attrs(
+      observed.operation,
+      observed.resource_type,
+    )
+    let histogram_attrs = duration_attrs(
+      observed.operation,
+      observed.resource_type,
+    )
+    metrics.Counter("kiac.operation_total", 1, counter_attrs...)
+    metrics.Histogram(
+      "kiac.operation_duration_ms",
+      duration_ms as float64,
+      histogram_attrs...,
+    )
   }
 }
