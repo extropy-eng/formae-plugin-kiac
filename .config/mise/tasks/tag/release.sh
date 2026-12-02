@@ -106,6 +106,22 @@ for entry in target/*; do
   cp -R "$entry" "$worktree/"
 done
 
+pkl_project="$worktree/schema/pkl/PklProject"
+pkl_project_tmp="$pkl_project.tmp"
+awk '
+  /^\/\// { next }
+  /^  baseUri = / {
+    print "  baseUri = \"package://hub.platform.engineering/plugins/kiac/schema/pkl/\\(name)/\\(name)\""
+    next
+  }
+  /^  packageZipUrl = / {
+    print "  packageZipUrl = \"https://hub.platform.engineering/plugins/kiac/schema/pkl/\\(name)/\\(name)@\\(version).zip\""
+    next
+  }
+  { print }
+' "$pkl_project" > "$pkl_project_tmp"
+mv "$pkl_project_tmp" "$pkl_project"
+
 cat > "$worktree/Makefile" <<'EOF'
 PLUGIN_NAME := $(shell pkl eval -x 'name' formae-plugin.pkl)
 PLUGIN_VERSION := $(shell pkl eval -x 'version' formae-plugin.pkl)
