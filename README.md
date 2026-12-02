@@ -327,7 +327,7 @@ new formae.Target {
 ## How it works
 
 <div align="center">
-  <img alt="Mermaid diagram" src="docs/how-it-works.png"/>
+  <img alt="How it works diagram" src="docs/how-it-works.png" width="80%" height="80%"/>
 </div>
 
 The plugin implements the formae plugin SDK. It does not reimplement kiac.
