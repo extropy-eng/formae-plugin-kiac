@@ -11,6 +11,6 @@ Install with `sudo formae plugin install kiac` on the host that runs the formae 
 
 ## [0.1.1](https://github.com/extropy-eng/formae-plugin-kiac/releases/tag/v0.1.1) – *2026-12-02*
 
-### Added
+### Fixed
 
-- Initial release of the kiac plugin as a standalone package built on the formae Plugin SDK.
+- Publish the Pkl schema from `hub.platform.engineering` so consumers no longer resolve `localhost`.
