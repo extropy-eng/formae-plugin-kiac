@@ -40,7 +40,7 @@ Install with `sudo formae plugin install kiac` on the host that runs the formae 
   the other five resource types cannot satisfy the harness's out-of-band-delete phase with KIAC's
   supported commands.
 
-## [0.1.1](https://github.com/extropy-eng/formae-plugin-kiac/releases/tag/v0.1.1) – *2026-12-02*
+## [0.1.1](https://github.com/extropy-eng/formae-plugin-kiac/compare/v0.1.0..v0.1.1) – *2026-12-02*
 
 ### Fixed
 
