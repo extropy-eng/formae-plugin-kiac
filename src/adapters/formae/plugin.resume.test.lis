@@ -28,6 +28,10 @@ fn resume_status_echoes_nonce_native_id() -> Result<(), error> {
   }
   assert progress.NativeID == "dev/n1"
   assert progress.OperationStatus == resource.OperationStatusSuccess
+  let mut actual: ResumeOutput = ResumeOutput { .. }
+  json.Unmarshal(progress.ResourceProperties as Slice<byte>, &actual)?
+  let expected = ResumeOutput { id: "dev/n1", cluster_name: "dev", nonce: "n1" }
+  assert actual == expected
   Ok(())
 }
 

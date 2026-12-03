@@ -455,12 +455,16 @@ impl Plugin {
           ))
         },
       }
-      let outcome = self.app.check_status(
-        ctx,
-        target,
-        request.RequestID,
-        request.NativeID,
-      )
+      let outcome = if request.ResourceType == TYPE_RESUME {
+        self.app.check_resume_status(
+          ctx,
+          target,
+          request.RequestID,
+          request.NativeID,
+        )
+      } else {
+        self.app.check_status(ctx, target, request.RequestID, request.NativeID)
+      }
       return Ok(status_result(outcome, request.*, encode_properties))
     }
     Ok(status_result(

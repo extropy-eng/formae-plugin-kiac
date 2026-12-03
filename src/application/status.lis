@@ -75,6 +75,28 @@ impl Application {
       },
     }
   }
+
+  pub fn check_resume_status(
+    self: mut Ref<Application>,
+    ctx: context.Context,
+    target: domain.TargetConfig,
+    request_id: string,
+    native_id: string,
+  ) -> StatusOutcome {
+    let outcome = self.check_status(ctx, target, request_id, native_id)
+    match outcome {
+      StatusOutcome.Success { native_id, .. } => {
+        let (cluster_name, nonce) = domain.split_id(native_id)
+        StatusOutcome.Success {
+          native_id,
+          properties: ResourceProperties.Resume(
+            domain.Resume { id: native_id, cluster_name, nonce },
+          ),
+        }
+      },
+      _ => outcome,
+    }
+  }
 }
 
 // The handle is lost on restart; the cluster created time backstops it.
