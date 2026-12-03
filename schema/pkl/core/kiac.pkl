@@ -247,6 +247,11 @@ class Node extends formae.Resource {
 @formae.ResourceHint {
   type = "KIAC::GPU::Compat"
   identifier = "$.id"
+  parent = "KIAC::Cluster::Cluster"
+  parentRefs = new formae.ParentRef {
+    parentProperty = "name"
+    childProperty = "clusterName"
+  }
   discoverable = false
 }
 class Compat extends formae.Resource {
@@ -277,6 +282,11 @@ class Compat extends formae.Resource {
 @formae.ResourceHint {
   type = "KIAC::Cluster::Image"
   identifier = "$.id"
+  parent = "KIAC::Cluster::Cluster"
+  parentRefs = new formae.ParentRef {
+    parentProperty = "name"
+    childProperty = "clusterName"
+  }
   discoverable = false
 }
 class Image extends formae.Resource {
@@ -301,6 +311,11 @@ class Image extends formae.Resource {
 @formae.ResourceHint {
   type = "KIAC::Cluster::Verification"
   identifier = "$.clusterName"
+  parent = "KIAC::Cluster::Cluster"
+  parentRefs = new formae.ParentRef {
+    parentProperty = "name"
+    childProperty = "clusterName"
+  }
   discoverable = false
   extractable = false
 }
@@ -331,6 +346,11 @@ class Verification extends formae.Resource {
 @formae.ResourceHint {
   type = "KIAC::Cluster::Resume"
   identifier = "$.id"
+  parent = "KIAC::Cluster::Cluster"
+  parentRefs = new formae.ParentRef {
+    parentProperty = "name"
+    childProperty = "clusterName"
+  }
   discoverable = false
 }
 class Resume extends formae.Resource {
