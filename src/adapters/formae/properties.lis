@@ -196,6 +196,8 @@ struct ClusterPropsRaw {
   virtualization: bool,
   #[json("registryCAs")]
   registry_cas: Map<string, string>,
+  k3s_controlplane_args: Slice<string>,
+  k3s_worker_args: Slice<string>,
   observability: bool,
   gpu_workers: int,
   gpu_image: string,
@@ -271,6 +273,8 @@ pub fn decode_cluster_props(
       ip_family: parsed.ip_family,
       virtualization: parsed.virtualization,
       registry_cas,
+      k3s_controlplane_args: parsed.k3s_controlplane_args,
+      k3s_worker_args: parsed.k3s_worker_args,
       observability: parsed.observability,
       gpu_workers: parsed.gpu_workers,
       gpu_image: parsed.gpu_image,

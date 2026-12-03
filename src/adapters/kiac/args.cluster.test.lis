@@ -77,6 +77,33 @@ fn cluster_argv_orders_registry_ca_flags() {
   }
 }
 
+#[test("cluster argv passes k3s argument tokens")]
+fn cluster_argv_passes_k3s_argument_tokens() {
+  let actual = cluster_create_args(
+    domain.ClusterSpec {
+      name: "dev",
+      k3s_controlplane_args: ["--tls-san", "api.dev.test"],
+      k3s_worker_args: ["--node-label", "role=worker"],
+      ..,
+    },
+  )
+  let expected = [
+    "create",
+    "cluster",
+    "--name",
+    "dev",
+    "--k3s-controlplane-arg",
+    "--tls-san",
+    "--k3s-controlplane-arg",
+    "api.dev.test",
+    "--k3s-worker-arg",
+    "--node-label",
+    "--k3s-worker-arg",
+    "role=worker",
+  ]
+  assert actual.equals(expected)
+}
+
 #[test("cluster arguments includes GPU, boolean, mount, and publish flags")]
 fn cluster_argv_includes_all_optional_flags() {
   let actual = cluster_create_args(

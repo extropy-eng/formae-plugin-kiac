@@ -61,6 +61,8 @@ pub struct ClusterSpec {
   pub ip_family: string,
   pub virtualization: bool,
   pub registry_cas: Slice<RegistryCASpec>,
+  pub k3s_controlplane_args: Slice<string>,
+  pub k3s_worker_args: Slice<string>,
   pub observability: bool,
   pub gpu_workers: int,
   pub gpu_image: string,

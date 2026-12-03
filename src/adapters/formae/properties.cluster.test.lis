@@ -111,6 +111,16 @@ fn registry_cas_decode_in_authority_order() -> Result<(), error> {
   Ok(())
 }
 
+#[test("k3s argument lists decode in order")]
+fn k3s_argument_lists_decode_in_order() -> Result<(), error> {
+  let spec = decode_cluster_props(raw_message(
+    "{\"name\":\"dev\",\"k3sControlplaneArgs\":[\"--tls-san\",\"api.dev.test\"],\"k3sWorkerArgs\":[\"--node-label\",\"role=worker\"]}",
+  ))?
+  assert spec.k3s_controlplane_args.equals(["--tls-san", "api.dev.test"])
+  assert spec.k3s_worker_args.equals(["--node-label", "role=worker"])
+  Ok(())
+}
+
 #[test("every cluster create field decodes")]
 fn every_cluster_create_field_decodes() -> Result<(), error> {
   let spec = decode_cluster_props(raw_message(

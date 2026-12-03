@@ -85,6 +85,16 @@ pub fn cluster_create_args(spec: domain.ClusterSpec) -> Slice<string> {
     args = args.append(f"{ca.authority}={ca.pem_file}")
   }
 
+  for arg in spec.k3s_controlplane_args {
+    args = args.append("--k3s-controlplane-arg")
+    args = args.append(arg)
+  }
+
+  for arg in spec.k3s_worker_args {
+    args = args.append("--k3s-worker-arg")
+    args = args.append(arg)
+  }
+
   if spec.observability { args = args.append("--observability") }
 
   if spec.workers > 0 {

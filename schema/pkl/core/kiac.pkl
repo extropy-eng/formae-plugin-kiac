@@ -125,6 +125,12 @@ class Cluster extends formae.Resource {
   registryCAs: Mapping<String, String>?
 
   @formae.FieldHint { createOnly = true; writeOnly = true }
+  k3sControlplaneArgs: Listing<String>?
+
+  @formae.FieldHint { createOnly = true; writeOnly = true }
+  k3sWorkerArgs: Listing<String>?
+
+  @formae.FieldHint { createOnly = true; writeOnly = true }
   gateway: Boolean? = false
 
   @formae.FieldHint { createOnly = true; writeOnly = true }
