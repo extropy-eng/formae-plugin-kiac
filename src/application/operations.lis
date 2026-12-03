@@ -30,16 +30,11 @@ impl Application {
     target: domain.TargetConfig,
     spec: domain.ResumeSpec,
   ) -> Result<CreateOutcome, domain.Failure> {
-    let cluster_name = if spec.cluster_name.is_empty() {
-      domain.split_id(spec.id).0
-    } else {
-      spec.cluster_name
-    }
-    let native_id = if spec.id.is_empty() {
-      f"{cluster_name}/{spec.nonce}"
-    } else {
-      spec.id
-    }
+    let (cluster_name, _nonce, native_id) = domain.resolve_composite_id(
+      spec.id,
+      spec.cluster_name,
+      spec.nonce,
+    )?
     let handle = self.lifecycle.start_resume_cluster(target, cluster_name)
     self.ops.put(native_id, cluster_name, handle)
     Ok(
