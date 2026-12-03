@@ -100,7 +100,7 @@ impl Plugin {
         }
         match self.app.create_cluster(ctx, target, spec) {
           Ok(outcome) => Ok(create_result(outcome, encode_properties)),
-          Err(failure) => Ok(create_failure(failure, "", "")),
+          Err(failure) => Ok(create_failure(failure, "", spec.name)),
         }
       },
       TYPE_NODE => {
@@ -112,9 +112,14 @@ impl Plugin {
           Ok(spec) => spec,
           Err(failure) => return Ok(create_failure(failure, "", "")),
         }
+        let native_id = if spec.id.is_empty() {
+          f"{spec.cluster_name}/{spec.name}"
+        } else {
+          spec.id
+        }
         match self.app.create_node(ctx, target, spec) {
           Ok(outcome) => Ok(create_result(outcome, encode_properties)),
-          Err(failure) => Ok(create_failure(failure, "", "")),
+          Err(failure) => Ok(create_failure(failure, "", native_id)),
         }
       },
       TYPE_GPU_COMPAT => {
@@ -126,9 +131,14 @@ impl Plugin {
           Ok(spec) => spec,
           Err(failure) => return Ok(create_failure(failure, "", "")),
         }
+        let native_id = if spec.id.is_empty() {
+          f"{spec.cluster_name}/{spec.namespace}"
+        } else {
+          spec.id
+        }
         match self.app.create_gpu_compat(ctx, target, spec) {
           Ok(outcome) => Ok(create_result(outcome, encode_properties)),
-          Err(failure) => Ok(create_failure(failure, "", "")),
+          Err(failure) => Ok(create_failure(failure, "", native_id)),
         }
       },
       TYPE_IMAGE => {
@@ -140,9 +150,14 @@ impl Plugin {
           Ok(spec) => spec,
           Err(failure) => return Ok(create_failure(failure, "", "")),
         }
+        let native_id = if spec.id.is_empty() {
+          f"{spec.cluster_name}/{spec.image}"
+        } else {
+          spec.id
+        }
         match self.app.create_image(ctx, target, spec) {
           Ok(outcome) => Ok(create_result(outcome, encode_properties)),
-          Err(failure) => Ok(create_failure(failure, "", "")),
+          Err(failure) => Ok(create_failure(failure, "", native_id)),
         }
       },
       TYPE_VERIFICATION => {
@@ -164,9 +179,14 @@ impl Plugin {
           Ok(spec) => spec,
           Err(failure) => return Ok(create_failure(failure, "", "")),
         }
+        let native_id = if spec.id.is_empty() {
+          f"{spec.cluster_name}/{spec.nonce}"
+        } else {
+          spec.id
+        }
         match self.app.create_resume(ctx, target, spec) {
           Ok(outcome) => Ok(create_result(outcome, encode_properties)),
-          Err(failure) => Ok(create_failure(failure, "", "")),
+          Err(failure) => Ok(create_failure(failure, "", native_id)),
         }
       },
       _ => Ok(create_failure(unsupported(request.ResourceType), "", "")),

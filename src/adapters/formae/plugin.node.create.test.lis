@@ -26,3 +26,25 @@ fn sdk_create_node() -> Result<(), error> {
   assert progress.NativeID == "dev/kiac-dev-worker-1"
   Ok(())
 }
+
+#[test("a failed node create preserves the native id")]
+fn failed_node_create_preserves_native_id() -> Result<(), error> {
+  let path = fake_kiac("echo '[]'")?
+  let mut plugin = plugin_with_kiac(path)
+  let request = resource.CreateRequest {
+    ResourceType: TYPE_NODE,
+    Label: "",
+    Properties: raw_message(
+      "{\"id\":\"dev/worker-1\",\"clusterName\":\"dev\",\"name\":\"worker-1\"}",
+    ),
+    TargetConfig: target_for(path),
+  }
+  let result = plugin.Create(context.Background(), &request)?
+  let Some(progress) = result.ProgressResult else {
+    assert false
+    return Ok(())
+  }
+  assert progress.ErrorCode == resource.OperationErrorCodeDependencyFailure
+  assert progress.NativeID == "dev/worker-1"
+  Ok(())
+}

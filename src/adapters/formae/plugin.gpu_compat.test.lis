@@ -36,6 +36,28 @@ fn sdk_create_gpu_compat() -> Result<(), error> {
   Ok(())
 }
 
+#[test("a failed GPU compatibility create preserves the native id")]
+fn failed_gpu_compat_create_preserves_native_id() -> Result<(), error> {
+  let path = fake_kiac("exit 1")?
+  let mut plugin = plugin_with_kiac(path)
+  let request = resource.CreateRequest {
+    ResourceType: TYPE_GPU_COMPAT,
+    Label: "",
+    Properties: raw_message(
+      "{\"id\":\"dev/default\",\"clusterName\":\"dev\",\"namespace\":\"default\",\"enabled\":true}",
+    ),
+    TargetConfig: target_for(path),
+  }
+  let result = plugin.Create(context.Background(), &request)?
+  let Some(progress) = result.ProgressResult else {
+    assert false
+    return Ok(())
+  }
+  assert progress.ErrorCode == resource.OperationErrorCodeInternalFailure
+  assert progress.NativeID == "dev/default"
+  Ok(())
+}
+
 #[test("the SDK read path omits GPU write-only fields")]
 fn sdk_read_gpu_compat_omits_write_only_fields() -> Result<(), error> {
   let mut plugin = plugin_with_kiac("/bin/true")

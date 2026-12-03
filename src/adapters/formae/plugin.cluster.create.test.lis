@@ -1,0 +1,26 @@
+// © 2026 Extropy Engineering
+//
+// SPDX-License-Identifier: MIT
+
+import "go:context"
+import "go:github.com/platform-engineering-labs/formae/pkg/plugin/resource"
+
+#[test("a failed cluster create preserves the native id")]
+fn failed_cluster_create_preserves_native_id() -> Result<(), error> {
+  let path = fake_kiac("exit 1")?
+  let mut plugin = plugin_with_kiac(path)
+  let request = resource.CreateRequest {
+    ResourceType: TYPE_CLUSTER,
+    Label: "",
+    Properties: raw_message("{\"name\":\"dev\"}"),
+    TargetConfig: target_for(path),
+  }
+  let result = plugin.Create(context.Background(), &request)?
+  let Some(progress) = result.ProgressResult else {
+    assert false
+    return Ok(())
+  }
+  assert progress.ErrorCode == resource.OperationErrorCodeInternalFailure
+  assert progress.NativeID == "dev"
+  Ok(())
+}
