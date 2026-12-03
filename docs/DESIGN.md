@@ -235,6 +235,7 @@ pub enum ErrorKind {
   DependencyFailure,
   AlreadyExists,
   ServiceTimeout,
+  NetworkFailure,
   AccessDenied,
   GeneralServiceException,
   NotUpdatable,
@@ -547,34 +548,67 @@ the methods it needs.
 
 | Resource | Native ID | Behaviour |
 | --- | --- | --- |
-| `KIAC::Cluster::Cluster` | Cluster name | Async create, read, list, delete, status. |
-| `KIAC::Cluster::Node` | `<cluster>/<node>` | Read, list, update power, no-op delete. |
-| `KIAC::GPU::Compat` | `<cluster>/<namespace>` | Enable or disable NVIDIA compatibility. |
-| `KIAC::Cluster::Image` | `<cluster>/<image>` | Load an image into every node. |
-| `KIAC::Cluster::Verification` | Cluster name | Read-only health snapshot. |
-| `KIAC::Cluster::Resume` | `<cluster>/<nonce>` | Async heal after a host reboot; read echoes the nonce. |
+| `KIAC::Cluster::Cluster` | Cluster name | Async create, read, list, delete, status; owns the VM topology. |
+| `KIAC::Cluster::Node` | `<cluster>/<node>` | Adopted from cluster topology; read, list, update power, no-op delete. |
+| `KIAC::GPU::Compat` | `<cluster>/<namespace>` | Enable or disable NVIDIA compatibility; read returns identity only. |
+| `KIAC::Cluster::Image` | `<cluster>/<image>` | Load an image into every node; no-op delete. |
+| `KIAC::Cluster::Verification` | Cluster name | Read-only health snapshot; no-op delete. |
+| `KIAC::Cluster::Resume` | `<cluster>/<nonce>` | Async heal after a host reboot; read echoes the nonce; no-op delete. |
 
 Cluster creation accepts a name, distro, CNI, CPU count, memory, control-plane
 memory, Kubernetes version, node image, kernel, IP family, observability, worker
 count, optional GPU workers, image, disk size and resource driver, gateway,
 edge-proxy, no-lb, metrics and storage toggles, wait duration, DNS entries,
-mounts, and published ports. kiac reports only observed cluster state: status,
-node counts, installed Kubernetes version, creation time, and nodes.
+mounts, published ports, nested virtualization, private registry CA bundles, and
+custom K3s control-plane and worker arguments. kiac reports only observed cluster
+state: status, node counts, installed Kubernetes version, creation time, and
+nodes.
 
 The schema marks properties `createOnly` when kiac cannot change them after
 creation and `writeOnly` when kiac cannot read them back. Returning a made-up
 value for a write-only property would make formae believe it can detect drift
 that kiac cannot report.
 
-Resume read splits the native ID and echoes both parts, so `clusterName` and
-`nonce` round-trip unchanged. Completion is not observable: kiac cannot report
-whether a resume finished after the process exits or the plugin restarts, so the
-schema has no completion field.
+### KIAC capability boundary
 
-`Node` declares a parent reference to `Cluster` through `clusterName`, so the
-agent can order node operations after the cluster exists. `Image`,
-`Verification`, `Resume`, and `GPU::Compat` are not discoverable because kiac
-cannot enumerate them independently.
+KIAC controls topology only at creation and whole-cluster deletion. It has no
+in-place worker scaling, no per-node add or remove for owned workers, and no
+image unload. A topology change is therefore a Cluster replacement; `workers`,
+`gpuWorkers`, and the other creation inputs are `createOnly`. Deleting a worker
+VM with `container rm -f` bypasses KIAC and leaves Kubernetes membership stale,
+so the plugin never does it.
+
+KIAC also exposes no compatibility status query. `GPU::Compat` Read can confirm
+that the parent cluster exists, but it cannot observe whether the webhook is
+enabled for the namespace.
+
+Resume read splits the native ID and echoes both parts, so `clusterName` and
+`nonce` round-trip unchanged. Create request IDs and registry keys use the
+canonical `<cluster>/<nonce>` ID, so two resumes of one cluster stay distinct,
+and a successful Status returns Resume properties rather than Cluster
+properties. Completion is not observable: kiac cannot report whether a resume
+finished after the process exits or the plugin restarts, so the schema has no
+completion field.
+
+`Node`, `Image`, `Verification`, `Resume`, and `GPU::Compat` declare a parent
+reference to `Cluster` through `clusterName`, so the agent can order their
+creation after the cluster exists. Discovery filters exclude all five from
+import because kiac cannot enumerate them independently.
+
+Node, GPU Compat, Image, and Resume accept both the canonical `id` and their
+component properties. `resolve_composite_id` derives the canonical form and
+rejects a non-empty `id` that contradicts it with `InvalidRequest`, so a
+mismatched declaration never reaches kiac under the wrong native ID.
+
+`read_gpu_compat`, `read_image`, and `read_resume` check that the parent cluster
+exists and return `NotFound` when it is gone. They still cannot observe every
+action's own state: resume completion and GPU compatibility enablement are not
+readable through kiac.
+
+Delete for Node, Image, Verification, and Resume is a no-op because kiac has no
+per-resource delete. GPU Compat delete runs `gpu compat disable`. Every
+successful delete reports `OperationDelete`; formae 0.91.0 panics when a delete
+result carries `OperationNoOp`.
 
 ### CLI mapping
 
@@ -602,11 +636,12 @@ Cluster arguments construction keeps kiac's rules:
 ### Async and status
 
 Cluster create and resume start a background `kiac` process. The application
-stores an `OperationHandle` in a mutex-guarded registry keyed by cluster name.
-Status reads the handle snapshot, probes the cluster with a bounded context,
-and decides:
+stores an `OperationHandle` in a mutex-guarded registry keyed by cluster name
+for creates and by the canonical `<cluster>/<nonce>` ID for resumes. Status
+reads the handle snapshot, probes the cluster with a bounded context, and
+decides:
 
-1. If the process is done with an error, general service exception with the
+1. If the process is done with an error, `GeneralServiceException` with the
    captured error string.
 2. If the cluster exists and has at least one node and its running node count
    equals its total node count, success.
@@ -626,13 +661,14 @@ ready or the deadline passes.
 #### Convergence deadline across restarts
 
 The registry is in memory, so a plugin restart loses every handle. Status then
-falls back to the observed cluster's `created` timestamp: the deadline is
-`created` plus `defaultWaitSeconds`. Parsing uses `time.RFC3339Nano`, which
-accepts timestamps with and without fractional seconds. A creation time the
-cluster does not report in that format is treated as not expired, so a
-malformed timestamp never invents a deadline. When neither a handle nor an
-observed cluster is available, such as a failed probe, the status stays in
-progress because nothing dates the operation.
+uses the first available timestamp in this order: the process start time from
+the handle, the observed cluster's `created` time, then the plugin startup time
+(`self.started_at`). The deadline is that timestamp plus
+`defaultWaitSeconds`. Parsing uses `time.RFC3339Nano`, which accepts timestamps
+with and without fractional seconds. A creation time the cluster does not report
+in that format is skipped rather than inventing a deadline, which is why the
+startup fallback exists. A failed probe still converges to `ServiceTimeout`
+instead of polling forever.
 
 #### Bounded status probes
 
@@ -657,10 +693,11 @@ The plugin assumes the agent may retry any operation:
   properties once it is ready. While the existing cluster is still booting,
   create returns in progress with the cluster status and starts no second
   process.
-- Deleting a cluster that does not exist returns success and reports the SDK
-  no-op operation (`no_op: true`). The existing-cluster lookup decides, so a
-  delete for an already-absent cluster never claims a real delete.
-- Deleting a node, image, verification, or resume resource is a no-op.
+- Deleting a cluster that does not exist returns success and removes the record.
+  The domain outcome records `no_op: true`, but the SDK result reports
+  `OperationDelete`; formae panics when a delete reports `OperationNoOp`.
+- Deleting a node, image, verification, or resume resource is a provider no-op.
+  GPU compatibility delete runs `gpu compat disable`.
 - Updating a node to its current power state is a no-op.
 - Resuming a cluster is safe to repeat. The `nonce` property requests a new
   run.
@@ -674,12 +711,15 @@ cleanup.
 | --- | --- |
 | Invalid target or properties | `InvalidRequest` |
 | Missing cluster or node | `NotFound` |
-| Missing parent cluster | `DependencyFailure` |
+| Missing parent cluster during Create | `DependencyFailure` |
+| Missing parent cluster during Read | `NotFound` |
 | `already exist` in stderr | `AlreadyExists` |
 | `not found` or `no such` in stderr | `NotFound` |
 | `timed out` or `timeout` in stderr | `ServiceTimeout` |
+| Connection failure in stderr | `NetworkFailure` |
 | `permission` or `denied` in stderr | `AccessDenied` |
-| Any other subprocess failure | `GeneralServiceException` |
+| Any other subprocess failure | `InternalFailure` |
+| Background process exited with an error | `GeneralServiceException` |
 | Unsupported update | `NotUpdatable` |
 | Invalid verify output | `InternalFailure` |
 
@@ -851,15 +891,15 @@ sequenceDiagram
 
 ## Testing strategy
 
-Tests are colocated with the package they exercise. The suite has 132 tests:
+Tests are colocated with the package they exercise. The suite has 218 tests:
 
 | Layer | Tests | Focus |
 | --- | ---: | --- |
-| Domain | 7 | ID and text helpers, node power policy, failure messages, model equality. |
+| Domain | 11 | ID and text helpers, node power policy, failure messages, model equality. |
 | Ports | 2 | Structural port contracts. |
-| Application | 44 | Cluster, node, status, registry, GPU compatibility, image, verification, and resume decisions. |
-| Kiac adapter | 26 | Arguments construction, JSON parsing, stderr classification, process runner, async handles. |
-| Formae adapter | 53 | Target parsing, property codecs, result mapping, resource dispatch, end-to-end paths. |
+| Application | 69 | Cluster, node, status, registry, GPU compatibility, image, verification, and resume decisions. |
+| Kiac adapter | 34 | Arguments construction, JSON parsing, stderr classification, process runner, async handles. |
+| Formae adapter | 102 | Target parsing, property codecs, result mapping, resource dispatch, end-to-end paths. |
 
 The kiac adapter tests use a fake `kiac` executable: a temporary shell script
 that records arguments, emits JSON, writes to `stderr`, sleeps, or exits with a
@@ -869,6 +909,12 @@ No unit test starts a real container runtime. The suite runs locally and on Linu
 The conformance test suite located under [`conformance/`](../conformance/) runs CRUD and
 discovery tests against the installed plugin binary on macOS, using a real formae agent
 and the real `kiac` CLI. It is deliberately separate from the main test suite.
+
+The default matrix covers the Cluster lifecycle and discovery. Node, GPU Compat,
+Image, Verification, and Resume stay on unit and portable descriptor coverage:
+the harness always deletes each fixture out of band, and KIAC has no per-resource
+delete for the first four or a compatibility status query for GPU Compat. Adding
+those fixtures would require operations KIAC does not provide.
 
 ## Language choices
 
@@ -986,6 +1032,9 @@ package.
 - `containerPath` is not used yet.
 - The plugin preserves kiac behaviour and does not add features that kiac does
   not support.
+- Real conformance covers Cluster only. Node, Image, Verification, and Resume
+  have no per-resource delete, and GPU Compat has no status query, so none can
+  satisfy the harness's out-of-band-delete phase.
 - Conformance depends on a real macOS host with `apple/container` running.
 
 ## Future work
