@@ -7,14 +7,6 @@ container = { version = "latest", postinstall = "container system start --enable
 gotestsum = "latest"
 jq = "latest"
 
-[vars]
-# The conformance harness hardcodes ~/.pel/formae/plugins as the plugins directory.
-plugin_base_dir = "$HOME/.pel/formae/plugins"
-
-# install_dir is templated in config.toml against the base value, so it needs
-# the same override here.
-install_dir = "{{ vars.plugin_base_dir }}/{{ vars.plugin_name }}/v{{ vars.plugin_version }}"
-
 [tasks."clean:environment"]
 description = "tears down test resources in the target deployment environment"
 dir = "conformance"
