@@ -5,7 +5,7 @@
   <a href="https://github.com/extropy-eng/formae-plugin-kiac/actions/workflows/ci.yaml">
     <img alt="CI" src="https://img.shields.io/github/actions/workflow/status/extropy-eng/formae-plugin-kiac/ci.yaml?logo=github&labelColor=30373d&style=for-the-badge"/></a>
   <a href="https://github.com/saiyam1814/kiac/releases">
-    <img alt="kiac" src="https://img.shields.io/badge/kiac-0.13.0-3a71dd.svg?logo=matillion&style=for-the-badge&labelColor=30373d&logoColor=3a71dd"/></a>
+    <img alt="kiac" src="https://img.shields.io/badge/kiac-0.14.0-3a71dd.svg?logo=matillion&style=for-the-badge&labelColor=30373d&logoColor=3a71dd"/></a>
   <a href="https://github.com/platform-engineering-labs/formae/releases">
     <img alt="formae" src="https://img.shields.io/badge/formae-0.91.0-ff8200.svg?logo=LangGraph&style=for-the-badge&labelColor=30373d&logoColor=ff8200"/></a>
   <a href="https://github.com/extropy-eng/formae-plugin-kiac/blob/trunk/LICENSE">
@@ -74,7 +74,7 @@ You need an Apple silicon Mac. kiac does not support Intel Macs.
 | Disk | 20 GB free recommended. Each node also uses disk for its VM image and data. |
 | [formae](https://docs.formae.ai/documentation/get-started/quickstart) | `0.90.5` or later. This plugin's manifest declares that minimum. |
 | [apple/container](https://github.com/apple/container#get-started) | `1.7.1` or later. After installing the signed package, run `container system start`. |
-| [kiac](https://saiyam1814.github.io/kiac/docs/index.html) | `0.11.0` or later. |
+| [kiac](https://saiyam1814.github.io/kiac/docs/index.html) | `0.14.0` or later. |
 | `kubectl` | Any version compatible with your cluster. |
 | Container runtime | Running before you apply. Use `container system start` and verify with `kiac doctor`. |
 
