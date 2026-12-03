@@ -43,7 +43,7 @@ plugin_namespace = "$(pkl eval -x namespace formae-plugin.pkl || echo 'UNDEFINED
 plugin_version = "$(pkl eval -x version formae-plugin.pkl || echo '0.0.0')"
 
 # plugin discovery requires lowercase directory names matching the plugin name
-plugin_base_dir = "${XDG_DATA_HOME:-$HOME/.pel}/formae/plugins"
+plugin_base_dir = "${FORMAE_PLUGIN_DIR:-${XDG_DATA_HOME:-$HOME/.pel}/formae/plugins}"
 install_dir = "{{ vars.plugin_base_dir }}/{{ vars.plugin_name }}/v{{ vars.plugin_version }}"
 
 go_flags = "-trimpath"
