@@ -48,6 +48,7 @@ fn busy_cluster_past_deadline_times_out() {
   let mut app = app_with_clusters([busy_cluster()])
   app.ops.put(
     "dev",
+    "dev",
     FakeHandle {
       state: domain.ProcessSnapshot {
         done: false,
@@ -80,6 +81,7 @@ fn probe_failure_before_deadline_remains_in_progress() {
 fn probe_failure_after_failed_create_is_failure() {
   let mut app = app_with_kiac_reader_failure()
   app.ops.put(
+    "dev",
     "dev",
     FakeHandle {
       state: domain.ProcessSnapshot {
@@ -152,6 +154,7 @@ fn fractional_created_time_expires() {
 fn expired_cluster_message() {
   let mut app = app_with_clusters([busy_cluster()])
   app.ops.put(
+    "dev",
     "dev",
     FakeHandle {
       state: domain.ProcessSnapshot {

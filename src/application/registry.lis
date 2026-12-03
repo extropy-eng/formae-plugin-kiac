@@ -26,11 +26,12 @@ impl OperationRegistry {
 
   pub fn put(
     self: mut Ref<OperationRegistry>,
+    id: string,
     cluster: string,
     handle: ports.OperationHandle,
   ) {
     self.lock.Lock()
-    self.operations[cluster] = Operation { cluster, handle }
+    self.operations[id] = Operation { cluster, handle }
     self.lock.Unlock()
   }
 

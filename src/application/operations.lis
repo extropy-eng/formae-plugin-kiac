@@ -41,11 +41,11 @@ impl Application {
       spec.id
     }
     let handle = self.lifecycle.start_resume_cluster(target, cluster_name)
-    self.ops.put(cluster_name, handle)
+    self.ops.put(native_id, cluster_name, handle)
     Ok(
       CreateOutcome {
         native_id,
-        request_id: cluster_name,
+        request_id: native_id,
         status: CreateStatus.InProgress,
         message: f"resuming cluster {cluster_name}",
         properties: ResourceProperties.None,

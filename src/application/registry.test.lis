@@ -4,12 +4,12 @@
 
 import "ports"
 
-#[test("the registry stores a handle under its cluster")]
-fn registry_stores_handle_by_cluster() {
+#[test("the registry stores a handle under its operation id")]
+fn registry_stores_handle_by_operation_id() {
   let mut registry = OperationRegistry.new()
   let handle: ports.OperationHandle = FakeHandle { .. }
-  registry.put("dev", handle)
-  let found = registry.get("dev")
+  registry.put("dev/n1", "dev", handle)
+  let found = registry.get("dev/n1")
   assert found.is_some()
   match found {
     Some(operation) => {

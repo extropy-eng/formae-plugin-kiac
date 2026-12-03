@@ -34,6 +34,7 @@ fn failed_background_create_surfaces_stderr() {
   let mut app = app_with_clusters([])
   app.ops.put(
     "dev",
+    "dev",
     FakeHandle {
       state: domain.ProcessSnapshot {
         done: true,
@@ -57,6 +58,7 @@ fn failed_create_with_partial_cluster_is_failure() {
   let mut app = app_with_clusters([busy_cluster()])
   app.ops.put(
     "dev",
+    "dev",
     FakeHandle {
       state: domain.ProcessSnapshot {
         done: true,
@@ -79,6 +81,7 @@ fn failed_resume_with_ready_cluster_is_failure() {
   let mut app = app_with_clusters([ready_cluster()])
   app.ops.put(
     "dev",
+    "dev",
     FakeHandle {
       state: domain.ProcessSnapshot {
         done: true,
@@ -100,6 +103,7 @@ fn failed_resume_with_ready_cluster_is_failure() {
 fn missing_cluster_before_deadline_reports_waiting() {
   let mut app = app_with_clusters([])
   app.ops.put(
+    "dev",
     "dev",
     FakeHandle {
       state: domain.ProcessSnapshot {
@@ -130,6 +134,7 @@ fn zero_node_cluster_is_in_progress() {
     },
   ])
   app.ops.put(
+    "dev",
     "dev",
     FakeHandle {
       state: domain.ProcessSnapshot {

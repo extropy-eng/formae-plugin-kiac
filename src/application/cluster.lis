@@ -70,7 +70,7 @@ impl Application {
       },
       None => {
         let handle = self.lifecycle.start_create_cluster(target, spec)
-        self.ops.put(spec.name, handle)
+        self.ops.put(spec.name, spec.name, handle)
         Ok(
           CreateOutcome {
             native_id: spec.name,

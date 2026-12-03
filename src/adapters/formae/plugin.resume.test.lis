@@ -58,6 +58,7 @@ fn sdk_create_resume() -> Result<(), error> {
     return Ok(())
   }
   assert progress.NativeID == "dev/n1"
+  assert progress.RequestID == "dev/n1"
   assert progress.OperationStatus == resource.OperationStatusInProgress
   let seen = wait_for_file_contains(log_file, "resume cluster --name dev")
   assert seen.contains("resume cluster --name dev")

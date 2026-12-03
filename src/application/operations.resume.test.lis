@@ -20,13 +20,49 @@ fn create_resume_starts_async_operation() -> Result<(), error> {
   )?
   let expected = CreateOutcome {
     native_id: "dev/n1",
-    request_id: "dev",
+    request_id: "dev/n1",
     status: CreateStatus.InProgress,
     message: "resuming cluster dev",
     properties: ResourceProperties.None,
   }
   assert actual.equals(expected)
-  assert app.ops.get("dev").is_some()
+  assert app.ops.get("dev/n1").is_some()
+  Ok(())
+}
+
+#[test("resuming one cluster twice keeps distinct operation ids")]
+fn resume_operations_have_distinct_ids() -> Result<(), error> {
+  let mut app = app_with_fake_resume()
+  let first = app.create_resume(
+    context.Background(),
+    target(),
+    domain.ResumeSpec { id: "dev/n1", cluster_name: "dev", nonce: "n1" },
+  )?
+  let second = app.create_resume(
+    context.Background(),
+    target(),
+    domain.ResumeSpec { id: "dev/n2", cluster_name: "dev", nonce: "n2" },
+  )?
+  assert first.request_id == "dev/n1"
+  assert second.request_id == "dev/n2"
+
+  match app.ops.get("dev/n1") {
+    Some(operation) => {
+      assert operation.cluster == "dev"
+    },
+    None => {
+      assert false
+    },
+  }
+  match app.ops.get("dev/n2") {
+    Some(operation) => {
+      assert operation.cluster == "dev"
+    },
+    None => {
+      assert false
+    },
+  }
+  assert app.ops.get("dev").is_none()
   Ok(())
 }
 
