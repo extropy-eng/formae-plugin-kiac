@@ -119,6 +119,9 @@ class Cluster extends formae.Resource {
   ipFamily: String? = "ipv4"
 
   @formae.FieldHint { createOnly = true; writeOnly = true }
+  virtualization: Boolean? = false
+
+  @formae.FieldHint { createOnly = true; writeOnly = true }
   gateway: Boolean? = false
 
   @formae.FieldHint { createOnly = true; writeOnly = true }

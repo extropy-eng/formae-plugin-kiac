@@ -54,6 +54,7 @@ pub struct ClusterSpec {
   pub image: string,
   pub kernel: string,
   pub ip_family: string,
+  pub virtualization: bool,
   pub observability: bool,
   pub gpu_workers: int,
   pub gpu_image: string,

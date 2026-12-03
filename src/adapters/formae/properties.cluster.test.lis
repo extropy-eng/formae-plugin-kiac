@@ -100,6 +100,7 @@ fn every_cluster_create_field_decodes() -> Result<(), error> {
       \"image\": \"node:latest\",
       \"kernel\": \"full\",
       \"ipFamily\": \"dual\",
+      \"virtualization\": true,
       \"observability\": true,
       \"gpuDiskSize\": \"30G\",
       \"gpuResourceDriver\": \"dra\",
@@ -115,6 +116,7 @@ fn every_cluster_create_field_decodes() -> Result<(), error> {
   assert spec.image == "node:latest"
   assert spec.kernel == "full"
   assert spec.ip_family == "dual"
+  assert spec.virtualization
   assert spec.observability
   assert spec.gpu_disk_size == "30G"
   assert spec.gpu_resource_driver == "dra"

@@ -37,6 +37,15 @@ fn cluster_argv_passes_cpus() {
   assert actual.equals(expected)
 }
 
+#[test("cluster argv enables nested virtualization")]
+fn cluster_argv_enables_virtualization() {
+  let actual = cluster_create_args(
+    domain.ClusterSpec { name: "dev", virtualization: true, .. },
+  )
+  let expected = ["create", "cluster", "--name", "dev", "--virtualization"]
+  assert actual.equals(expected)
+}
+
 #[test("cluster arguments includes GPU, boolean, mount, and publish flags")]
 fn cluster_argv_includes_all_optional_flags() {
   let actual = cluster_create_args(

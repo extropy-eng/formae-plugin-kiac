@@ -78,6 +78,8 @@ pub fn cluster_create_args(spec: domain.ClusterSpec) -> Slice<string> {
     args = args.append(spec.ip_family)
   }
 
+  if spec.virtualization { args = args.append("--virtualization") }
+
   if spec.observability { args = args.append("--observability") }
 
   if spec.workers > 0 {
