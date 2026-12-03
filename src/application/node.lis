@@ -6,12 +6,10 @@ import "go:context"
 
 import "domain"
 
-fn split_node(spec: domain.NodeSpec) -> (string, string) {
-  if !spec.cluster_name.is_empty() && !spec.name.is_empty() {
-    (spec.cluster_name, spec.name)
-  } else {
-    domain.split_id(spec.id)
-  }
+fn split_node(
+  spec: domain.NodeSpec,
+) -> Result<(string, string, string), domain.Failure> {
+  domain.resolve_composite_id(spec.id, spec.cluster_name, spec.name)
 }
 
 impl Application {
@@ -43,16 +41,11 @@ impl Application {
     prior: domain.NodeSpec,
     desired: domain.NodeSpec,
   ) -> Result<UpdateOutcome, domain.Failure> {
-    let (cluster_name, node_name) = if !desired.cluster_name.is_empty() && !desired.name.is_empty() {
-      (desired.cluster_name, desired.name)
-    } else {
-      domain.split_id(native_id)
-    }
-    let resolved_id = if native_id.is_empty() {
-      f"{cluster_name}/{node_name}"
-    } else {
-      native_id
-    }
+    let (cluster_name, node_name, resolved_id) = domain.resolve_composite_id(
+      native_id,
+      desired.cluster_name,
+      desired.name,
+    )?
     if desired.state.is_empty() || desired.state == prior.state {
       return Ok(
         UpdateOutcome {
@@ -115,7 +108,7 @@ impl Application {
     target: domain.TargetConfig,
     spec: domain.NodeSpec,
   ) -> Result<CreateOutcome, domain.Failure> {
-    let (cluster_name, node_name) = split_node(spec)
+    let (cluster_name, node_name, native_id) = split_node(spec)?
     let parent = match self.reader.find_cluster(ctx, target, cluster_name)? {
       Some(parent) => parent,
       None => {
@@ -133,11 +126,6 @@ impl Application {
           f"node not found: {cluster_name}/{node_name}",
         ))
       },
-    }
-    let native_id = if spec.id.is_empty() {
-      f"{cluster_name}/{node_name}"
-    } else {
-      spec.id
     }
     Ok(
       CreateOutcome {

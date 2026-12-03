@@ -65,6 +65,26 @@ fn update_node_runs_matching_verb() -> Result<(), error> {
   Ok(())
 }
 
+#[test("updating a node rejects a mismatched id")]
+fn update_node_rejects_mismatched_id() {
+  let (app, fake) = app_with_node_ports([two_node_cluster()])
+  let mut app = app
+  let failure = expect_failure(app.update_node(
+    context.Background(),
+    target(),
+    "dev/other",
+    domain.NodeSpec { state: "running", .. },
+    domain.NodeSpec {
+      cluster_name: "dev",
+      name: "kiac-dev-worker-1",
+      state: "stopped",
+      ..,
+    },
+  ))
+  assert failure.kind == domain.ErrorKind.InvalidRequest
+  assert fake.calls.*.is_empty()
+}
+
 #[test("an unknown node state is an invalid request")]
 fn update_node_unknown_state_is_invalid() {
   let mut app = app_with_clusters([two_node_cluster()])

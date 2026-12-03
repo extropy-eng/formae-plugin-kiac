@@ -33,3 +33,19 @@ fn create_node_requires_parent() {
     message: "parent cluster not found: dev",
   }
 }
+
+#[test("creating a node rejects a mismatched id")]
+fn create_node_rejects_mismatched_id() {
+  let mut app = app_with_clusters([two_node_cluster()])
+  let failure = expect_failure(app.create_node(
+    context.Background(),
+    target(),
+    domain.NodeSpec {
+      id: "dev/other",
+      cluster_name: "dev",
+      name: "kiac-dev-worker-1",
+      ..,
+    },
+  ))
+  assert failure.kind == domain.ErrorKind.InvalidRequest
+}
