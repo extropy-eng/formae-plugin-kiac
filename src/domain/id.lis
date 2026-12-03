@@ -10,3 +10,21 @@ pub fn split_id(id: string) -> (string, string) {
   let parts = strings.SplitN(id, "/", 2)
   if parts.length() == 2 { (parts[0], parts[1]) } else { ("", id) }
 }
+
+pub fn resolve_composite_id(
+  id: string,
+  first: string,
+  second: string,
+) -> Result<(string, string, string), Failure> {
+  let (id_first, id_second) = split_id(id)
+  let resolved_first = if first.is_empty() { id_first } else { first }
+  let resolved_second = if second.is_empty() { id_second } else { second }
+  let canonical = f"{resolved_first}/{resolved_second}"
+  if !id.is_empty() && id != canonical {
+    return Err(fail(
+      ErrorKind.InvalidRequest,
+      f"id {id} does not match {canonical}",
+    ))
+  }
+  Ok((resolved_first, resolved_second, canonical))
+}

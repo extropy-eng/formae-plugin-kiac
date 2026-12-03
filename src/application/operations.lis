@@ -161,17 +161,11 @@ impl Application {
     native_id: string,
     desired: domain.GpuCompatSpec,
   ) -> Result<UpdateOutcome, domain.Failure> {
-    let (base_cluster, base_namespace) = domain.split_id(native_id)
-    let cluster_name = if desired.cluster_name.is_empty() {
-      base_cluster
-    } else {
-      desired.cluster_name
-    }
-    let namespace = if desired.namespace.is_empty() {
-      base_namespace
-    } else {
-      desired.namespace
-    }
+    let (cluster_name, namespace, resolved_id) = domain.resolve_composite_id(
+      native_id,
+      desired.cluster_name,
+      desired.namespace,
+    )?
     self.gpu_compat.set_gpu_compat(
       ctx,
       target,
@@ -182,10 +176,10 @@ impl Application {
     )?
     Ok(
       UpdateOutcome {
-        native_id,
+        native_id: resolved_id,
         properties: ResourceProperties.GpuCompat(
           domain.GpuCompat {
-            id: native_id,
+            id: resolved_id,
             cluster_name,
             namespace,
             enabled: desired.enabled,
@@ -211,16 +205,11 @@ impl Application {
     target: domain.TargetConfig,
     spec: domain.GpuCompatSpec,
   ) -> Result<CreateOutcome, domain.Failure> {
-    let (cluster_name, namespace) = if !spec.cluster_name.is_empty() && !spec.namespace.is_empty() {
-      (spec.cluster_name, spec.namespace)
-    } else {
-      domain.split_id(spec.id)
-    }
-    let native_id = if spec.id.is_empty() {
-      f"{cluster_name}/{namespace}"
-    } else {
-      spec.id
-    }
+    let (cluster_name, namespace, native_id) = domain.resolve_composite_id(
+      spec.id,
+      spec.cluster_name,
+      spec.namespace,
+    )?
     self.gpu_compat.set_gpu_compat(
       ctx,
       target,

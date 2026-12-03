@@ -64,6 +64,25 @@ fn create_gpu_compat_enables() -> Result<(), error> {
   Ok(())
 }
 
+#[test("creating GPU compatibility rejects a mismatched id")]
+fn create_gpu_compat_rejects_mismatched_id() {
+  let (app, fake) = app_with_fake_gpu()
+  let mut app = app
+  let failure = expect_failure(app.create_gpu_compat(
+    context.Background(),
+    target(),
+    domain.GpuCompatSpec {
+      id: "dev/other",
+      cluster_name: "dev",
+      namespace: "default",
+      enabled: true,
+      ..,
+    },
+  ))
+  assert failure.kind == domain.ErrorKind.InvalidRequest
+  assert fake.calls.*.is_empty()
+}
+
 #[test("reading GPU compatibility returns only observable fields")]
 fn read_gpu_compat_returns_observable_fields() -> Result<(), error> {
   let app = app_with_clusters([])
@@ -94,6 +113,25 @@ fn update_gpu_compat_disables() -> Result<(), error> {
   assert actual.native_id == "dev/default"
   assert fake.calls.*.equals(["disable dev/default no-rotate"])
   Ok(())
+}
+
+#[test("updating GPU compatibility rejects a mismatched id")]
+fn update_gpu_compat_rejects_mismatched_id() {
+  let (app, fake) = app_with_fake_gpu()
+  let mut app = app
+  let failure = expect_failure(app.update_gpu_compat(
+    context.Background(),
+    target(),
+    "dev/other",
+    domain.GpuCompatSpec {
+      cluster_name: "dev",
+      namespace: "default",
+      enabled: true,
+      ..,
+    },
+  ))
+  assert failure.kind == domain.ErrorKind.InvalidRequest
+  assert fake.calls.*.is_empty()
 }
 
 #[test("deleting GPU compatibility disables it")]

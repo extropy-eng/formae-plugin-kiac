@@ -11,3 +11,37 @@ fn split_id_on_first_slash() {
 fn split_id_without_slash() {
   assert split_id("dev") == ("", "dev")
 }
+
+#[test("composite id resolves matching components unchanged")]
+fn composite_id_resolves_matching_components() -> Result<(), error> {
+  let actual = resolve_composite_id("dev/default", "dev", "default")?
+  assert actual == ("dev", "default", "dev/default")
+  Ok(())
+}
+
+#[test("composite id derives an id from components")]
+fn composite_id_derives_from_components() -> Result<(), error> {
+  let actual = resolve_composite_id("", "dev", "default")?
+  assert actual == ("dev", "default", "dev/default")
+  Ok(())
+}
+
+#[test("composite id rejects mismatched components")]
+fn composite_id_rejects_mismatched_components() {
+  match resolve_composite_id("dev/other", "dev", "default") {
+    Err(failure) => {
+      assert failure.kind == ErrorKind.InvalidRequest
+    },
+    Ok(_) => {
+      assert false
+    },
+  }
+  match resolve_composite_id("dev/default", "other", "") {
+    Err(failure) => {
+      assert failure.kind == ErrorKind.InvalidRequest
+    },
+    Ok(_) => {
+      assert false
+    },
+  }
+}
