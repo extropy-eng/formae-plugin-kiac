@@ -92,8 +92,12 @@ fn create_image_preserves_slashes_in_reference() -> Result<(), error> {
 
 #[test("reading an image echoes the declared value")]
 fn read_image_echoes_declared_value() -> Result<(), error> {
-  let app = app_with_clusters([])
-  let actual = app.read_image("dev/myapp:latest")?
+  let mut app = app_with_clusters([ready_cluster()])
+  let actual = app.read_image(
+    context.Background(),
+    target(),
+    "dev/myapp:latest",
+  )?
   let ResourceProperties.Image(image) = actual else {
     assert false
     return Ok(())
@@ -105,6 +109,29 @@ fn read_image_echoes_declared_value() -> Result<(), error> {
     image: "myapp:latest",
   }
   Ok(())
+}
+
+#[test("reading an image requires its parent cluster")]
+fn read_image_requires_parent() {
+  let mut app = app_with_clusters([])
+  let failure = expect_failure(app.read_image(
+    context.Background(),
+    target(),
+    "dev/myapp:latest",
+  ))
+  assert failure.kind == domain.ErrorKind.NotFound
+  assert failure.message == "cluster not found: dev"
+}
+
+#[test("reading an image propagates reader failures")]
+fn read_image_propagates_reader_failures() {
+  let mut app = app_with_kiac_reader_failure()
+  let failure = expect_failure(app.read_image(
+    context.Background(),
+    target(),
+    "dev/myapp:latest",
+  ))
+  assert failure.kind == domain.ErrorKind.GeneralServiceException
 }
 
 #[test("deleting an image is a no-op")]

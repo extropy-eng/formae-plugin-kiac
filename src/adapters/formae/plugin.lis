@@ -263,7 +263,13 @@ impl Plugin {
         }
       },
       TYPE_IMAGE => {
-        match self.app.read_image(request.NativeID) {
+        let target = match parse_target(request.TargetConfig) {
+          Ok(target) => target,
+          Err(failure) => {
+            return Ok(read_failure(TYPE_IMAGE, failure.kind))
+          },
+        }
+        match self.app.read_image(ctx, target, request.NativeID) {
           Ok(properties) => Ok(read_success(
             TYPE_IMAGE,
             encode_properties(properties),

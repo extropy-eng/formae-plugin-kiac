@@ -58,11 +58,12 @@ fn failed_image_create_preserves_native_id() -> Result<(), error> {
 
 #[test("the SDK read path echoes the image")]
 fn sdk_read_image_echoes_declared_value() -> Result<(), error> {
-  let mut plugin = plugin_with_kiac("/bin/true")
+  let path = fake_kiac(f"echo '{ready_cluster_json()}'")?
+  let mut plugin = plugin_with_kiac(path)
   let request = resource.ReadRequest {
     NativeID: "dev/myapp:latest",
     ResourceType: TYPE_IMAGE,
-    TargetConfig: raw_message(""),
+    TargetConfig: target_for(path),
     PriorProperties: raw_message(""),
   }
   let result = plugin.Read(context.Background(), &request)?
@@ -75,6 +76,22 @@ fn sdk_read_image_echoes_declared_value() -> Result<(), error> {
     cluster_name: "dev",
     image: "myapp:latest",
   }
+  Ok(())
+}
+
+#[test("the SDK image read returns NotFound without its parent cluster")]
+fn sdk_read_image_requires_parent() -> Result<(), error> {
+  let path = fake_kiac("echo '[]'")?
+  let mut plugin = plugin_with_kiac(path)
+  let request = resource.ReadRequest {
+    NativeID: "dev/myapp:latest",
+    ResourceType: TYPE_IMAGE,
+    TargetConfig: target_for(path),
+    PriorProperties: raw_message(""),
+  }
+  let result = plugin.Read(context.Background(), &request)?
+  assert result.ErrorCode == resource.OperationErrorCodeNotFound
+  assert result.Properties.is_empty()
   Ok(())
 }
 
