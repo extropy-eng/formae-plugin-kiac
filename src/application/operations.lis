@@ -108,16 +108,11 @@ impl Application {
     target: domain.TargetConfig,
     spec: domain.ImageSpec,
   ) -> Result<CreateOutcome, domain.Failure> {
-    let (base_cluster, base_image) = if spec.cluster_name.is_empty() || spec.image.is_empty() {
-      domain.split_id(spec.id)
-    } else {
-      (spec.cluster_name, spec.image)
-    }
-    let native_id = if spec.id.is_empty() {
-      f"{base_cluster}/{base_image}"
-    } else {
-      spec.id
-    }
+    let (base_cluster, base_image, native_id) = domain.resolve_composite_id(
+      spec.id,
+      spec.cluster_name,
+      spec.image,
+    )?
     self.image_loader.load_image(ctx, target, base_cluster, base_image)?
     Ok(
       CreateOutcome {

@@ -55,6 +55,41 @@ fn create_image_loads_into_cluster() -> Result<(), error> {
   Ok(())
 }
 
+#[test("creating an image rejects a mismatched id")]
+fn create_image_rejects_mismatched_id() {
+  let (app, fake) = app_with_fake_image()
+  let mut app = app
+  let failure = expect_failure(app.create_image(
+    context.Background(),
+    target(),
+    domain.ImageSpec {
+      id: "dev/other",
+      cluster_name: "dev",
+      image: "docker.io/library/alpine:3.23",
+    },
+  ))
+  assert failure.kind == domain.ErrorKind.InvalidRequest
+  assert fake.calls.*.is_empty()
+}
+
+#[test("creating an image preserves slashes in its reference")]
+fn create_image_preserves_slashes_in_reference() -> Result<(), error> {
+  let (app, fake) = app_with_fake_image()
+  let mut app = app
+  let actual = app.create_image(
+    context.Background(),
+    target(),
+    domain.ImageSpec {
+      id: "dev/docker.io/library/alpine:3.23",
+      cluster_name: "dev",
+      image: "docker.io/library/alpine:3.23",
+    },
+  )?
+  assert actual.native_id == "dev/docker.io/library/alpine:3.23"
+  assert fake.calls.*.equals(["docker.io/library/alpine:3.23"])
+  Ok(())
+}
+
 #[test("reading an image echoes the declared value")]
 fn read_image_echoes_declared_value() -> Result<(), error> {
   let app = app_with_clusters([])
