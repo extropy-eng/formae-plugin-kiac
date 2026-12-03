@@ -180,10 +180,19 @@ impl Application {
   }
 
   pub fn read_gpu_compat(
-    self: Ref<Application>,
+    self: mut Ref<Application>,
+    ctx: context.Context,
+    target: domain.TargetConfig,
     native_id: string,
   ) -> Result<ResourceProperties, domain.Failure> {
     let (cluster_name, namespace) = domain.split_id(native_id)
+    let parent_exists = self.reader.find_cluster(ctx, target, cluster_name)?.is_some()
+    if !parent_exists {
+      return Err(domain.fail(
+        domain.ErrorKind.NotFound,
+        f"cluster not found: {cluster_name}",
+      ))
+    }
     Ok(ResourceProperties.GpuCompatState(
       domain.GpuCompatState { id: native_id, cluster_name, namespace },
     ))

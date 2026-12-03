@@ -248,7 +248,13 @@ impl Plugin {
         }
       },
       TYPE_GPU_COMPAT => {
-        match self.app.read_gpu_compat(request.NativeID) {
+        let target = match parse_target(request.TargetConfig) {
+          Ok(target) => target,
+          Err(failure) => {
+            return Ok(read_failure(TYPE_GPU_COMPAT, failure.kind))
+          },
+        }
+        match self.app.read_gpu_compat(ctx, target, request.NativeID) {
           Ok(properties) => Ok(read_success(
             TYPE_GPU_COMPAT,
             encode_properties(properties),

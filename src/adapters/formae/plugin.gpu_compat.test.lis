@@ -60,11 +60,12 @@ fn failed_gpu_compat_create_preserves_native_id() -> Result<(), error> {
 
 #[test("the SDK read path omits GPU write-only fields")]
 fn sdk_read_gpu_compat_omits_write_only_fields() -> Result<(), error> {
-  let mut plugin = plugin_with_kiac("/bin/true")
+  let path = fake_kiac(f"echo '{ready_cluster_json()}'")?
+  let mut plugin = plugin_with_kiac(path)
   let request = resource.ReadRequest {
     NativeID: "dev/default",
     ResourceType: TYPE_GPU_COMPAT,
-    TargetConfig: raw_message("{}"),
+    TargetConfig: target_for(path),
     PriorProperties: raw_message(""),
   }
   let result = plugin.Read(context.Background(), &request)?
@@ -72,6 +73,22 @@ fn sdk_read_gpu_compat_omits_write_only_fields() -> Result<(), error> {
   assert result.Properties.contains("\"namespace\":\"default\"")
   assert !result.Properties.contains("enabled")
   assert !result.Properties.contains("rotateCertificate")
+  Ok(())
+}
+
+#[test("the SDK GPU read returns NotFound without its parent cluster")]
+fn sdk_read_gpu_compat_requires_parent() -> Result<(), error> {
+  let path = fake_kiac("echo '[]'")?
+  let mut plugin = plugin_with_kiac(path)
+  let request = resource.ReadRequest {
+    NativeID: "dev/default",
+    ResourceType: TYPE_GPU_COMPAT,
+    TargetConfig: target_for(path),
+    PriorProperties: raw_message(""),
+  }
+  let result = plugin.Read(context.Background(), &request)?
+  assert result.ErrorCode == resource.OperationErrorCodeNotFound
+  assert result.Properties.is_empty()
   Ok(())
 }
 

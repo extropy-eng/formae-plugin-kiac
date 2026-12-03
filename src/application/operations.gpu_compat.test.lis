@@ -85,8 +85,12 @@ fn create_gpu_compat_rejects_mismatched_id() {
 
 #[test("reading GPU compatibility returns only observable fields")]
 fn read_gpu_compat_returns_observable_fields() -> Result<(), error> {
-  let app = app_with_clusters([])
-  let actual = app.read_gpu_compat("dev/default")?
+  let mut app = app_with_clusters([ready_cluster()])
+  let actual = app.read_gpu_compat(
+    context.Background(),
+    target(),
+    "dev/default",
+  )?
   let ResourceProperties.GpuCompatState(state) = actual else {
     assert false
     return Ok(())
@@ -98,6 +102,29 @@ fn read_gpu_compat_returns_observable_fields() -> Result<(), error> {
     namespace: "default",
   }
   Ok(())
+}
+
+#[test("reading GPU compatibility requires its parent cluster")]
+fn read_gpu_compat_requires_parent() {
+  let mut app = app_with_clusters([])
+  let failure = expect_failure(app.read_gpu_compat(
+    context.Background(),
+    target(),
+    "dev/default",
+  ))
+  assert failure.kind == domain.ErrorKind.NotFound
+  assert failure.message == "cluster not found: dev"
+}
+
+#[test("reading GPU compatibility propagates reader failures")]
+fn read_gpu_compat_propagates_reader_failures() {
+  let mut app = app_with_kiac_reader_failure()
+  let failure = expect_failure(app.read_gpu_compat(
+    context.Background(),
+    target(),
+    "dev/default",
+  ))
+  assert failure.kind == domain.ErrorKind.GeneralServiceException
 }
 
 #[test("updating GPU compatibility disables it")]
