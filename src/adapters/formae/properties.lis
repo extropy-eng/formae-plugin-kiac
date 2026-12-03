@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 import "go:encoding/json"
+import "go:slices"
 
 import "application"
 import "domain"
@@ -193,6 +194,8 @@ struct ClusterPropsRaw {
   kernel: string,
   ip_family: string,
   virtualization: bool,
+  #[json("registryCAs")]
+  registry_cas: Map<string, string>,
   observability: bool,
   gpu_workers: int,
   gpu_image: string,
@@ -244,6 +247,15 @@ pub fn decode_cluster_props(
 ) -> Result<domain.ClusterSpec, domain.Failure> {
   let mut parsed = ClusterPropsRaw { .. }
   json.Unmarshal(raw.0, &parsed).map_err(|e| invalid(e.Error()))?
+  let mut authorities = Slice.new<string>()
+  for (authority, _) in parsed.registry_cas {
+    authorities = authorities.append(authority)
+  }
+  slices.Sort(authorities)
+  let registry_cas = authorities.map(|authority| domain.RegistryCASpec {
+    authority,
+    pem_file: parsed.registry_cas[authority],
+  })
   Ok(
     domain.ClusterSpec {
       name: parsed.name,
@@ -258,6 +270,7 @@ pub fn decode_cluster_props(
       kernel: parsed.kernel,
       ip_family: parsed.ip_family,
       virtualization: parsed.virtualization,
+      registry_cas,
       observability: parsed.observability,
       gpu_workers: parsed.gpu_workers,
       gpu_image: parsed.gpu_image,

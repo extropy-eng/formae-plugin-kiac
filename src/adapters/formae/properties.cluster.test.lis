@@ -89,6 +89,28 @@ fn cluster_property_names_decode() -> Result<(), error> {
   Ok(())
 }
 
+#[test("registry CAs decode in authority order")]
+fn registry_cas_decode_in_authority_order() -> Result<(), error> {
+  let raw = raw_message(
+    "{\"name\":\"dev\",\"registryCAs\":{\"z.registry.example:5443\":\"/certs/z.pem\",\"a.registry.example\":\"/certs/a.pem\"}}",
+  )
+  let expected = [
+    domain.RegistryCASpec {
+      authority: "a.registry.example",
+      pem_file: "/certs/a.pem",
+    },
+    domain.RegistryCASpec {
+      authority: "z.registry.example:5443",
+      pem_file: "/certs/z.pem",
+    },
+  ]
+  for _ in 0..20 {
+    let spec = decode_cluster_props(raw)?
+    assert spec.registry_cas.equals(expected)
+  }
+  Ok(())
+}
+
 #[test("every cluster create field decodes")]
 fn every_cluster_create_field_decodes() -> Result<(), error> {
   let spec = decode_cluster_props(raw_message(

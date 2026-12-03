@@ -80,6 +80,11 @@ pub fn cluster_create_args(spec: domain.ClusterSpec) -> Slice<string> {
 
   if spec.virtualization { args = args.append("--virtualization") }
 
+  for ca in spec.registry_cas {
+    args = args.append("--registry-ca")
+    args = args.append(f"{ca.authority}={ca.pem_file}")
+  }
+
   if spec.observability { args = args.append("--observability") }
 
   if spec.workers > 0 {

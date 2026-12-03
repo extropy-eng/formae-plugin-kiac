@@ -122,6 +122,9 @@ class Cluster extends formae.Resource {
   virtualization: Boolean? = false
 
   @formae.FieldHint { createOnly = true; writeOnly = true }
+  registryCAs: Mapping<String, String>?
+
+  @formae.FieldHint { createOnly = true; writeOnly = true }
   gateway: Boolean? = false
 
   @formae.FieldHint { createOnly = true; writeOnly = true }

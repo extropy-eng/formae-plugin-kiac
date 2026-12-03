@@ -46,6 +46,37 @@ fn cluster_argv_enables_virtualization() {
   assert actual.equals(expected)
 }
 
+#[test("cluster argv orders registry CA flags")]
+fn cluster_argv_orders_registry_ca_flags() {
+  let spec = domain.ClusterSpec {
+    name: "dev",
+    registry_cas: [
+      domain.RegistryCASpec {
+        authority: "a.registry.example",
+        pem_file: "/certs/a.pem",
+      },
+      domain.RegistryCASpec {
+        authority: "z.registry.example:5443",
+        pem_file: "/certs/z.pem",
+      },
+    ],
+    ..,
+  }
+  let expected = [
+    "create",
+    "cluster",
+    "--name",
+    "dev",
+    "--registry-ca",
+    "a.registry.example=/certs/a.pem",
+    "--registry-ca",
+    "z.registry.example:5443=/certs/z.pem",
+  ]
+  for _ in 0..20 {
+    assert cluster_create_args(spec).equals(expected)
+  }
+}
+
 #[test("cluster arguments includes GPU, boolean, mount, and publish flags")]
 fn cluster_argv_includes_all_optional_flags() {
   let actual = cluster_create_args(
