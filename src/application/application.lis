@@ -2,9 +2,12 @@
 //
 // SPDX-License-Identifier: MIT
 
+import "go:time"
+
 import "ports"
 
 pub struct Application {
+  started_at: time.Time,
   reader: ports.ClusterReader,
   lifecycle: ports.ClusterLifecycle,
   node_power: ports.NodePowerController,
@@ -23,6 +26,7 @@ pub fn new(
   verifier: ports.ClusterVerifier,
 ) -> mut Application {
   Application {
+    started_at: time.Now(),
     reader,
     lifecycle,
     node_power,

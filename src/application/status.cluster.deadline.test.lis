@@ -172,3 +172,27 @@ fn expired_cluster_message() {
   }
   assert failure.message == "cluster dev did not converge"
 }
+
+#[test("a missing recovered cluster times out from plugin startup")]
+fn missing_recovered_cluster_times_out_from_plugin_startup() {
+  let mut app = app_with_clusters([])
+  app.started_at = time.Now().Add(-time.Hour)
+  let actual = app.check_status(context.Background(), target(), "dev", "")
+  let StatusOutcome.Failure { failure } = actual else {
+    assert false
+    return
+  }
+  assert failure.kind == domain.ErrorKind.ServiceTimeout
+}
+
+#[test("a recovered probe failure times out from plugin startup")]
+fn recovered_probe_failure_times_out_from_plugin_startup() {
+  let mut app = app_with_kiac_reader_failure()
+  app.started_at = time.Now().Add(-time.Hour)
+  let actual = app.check_status(context.Background(), target(), "dev", "")
+  let StatusOutcome.Failure { failure } = actual else {
+    assert false
+    return
+  }
+  assert failure.kind == domain.ErrorKind.ServiceTimeout
+}

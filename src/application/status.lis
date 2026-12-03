@@ -44,7 +44,12 @@ impl Application {
             native_id: resolved_id,
             properties: ResourceProperties.Cluster(cluster),
           }
-        } else if convergence_expired(snapshot, Some(cluster), wait_seconds) {
+        } else if convergence_expired(
+          snapshot,
+          Some(cluster),
+          wait_seconds,
+          self.started_at,
+        ) {
           StatusOutcome.Failure { failure: timeout_failure(cluster_name) }
         } else {
           StatusOutcome.InProgress {
@@ -54,7 +59,7 @@ impl Application {
         }
       },
       Ok(None) => {
-        if convergence_expired(snapshot, None, wait_seconds) {
+        if convergence_expired(snapshot, None, wait_seconds, self.started_at) {
           StatusOutcome.Failure { failure: timeout_failure(cluster_name) }
         } else {
           StatusOutcome.InProgress {
@@ -64,7 +69,7 @@ impl Application {
         }
       },
       Err(failure) => {
-        if convergence_expired(snapshot, None, wait_seconds) {
+        if convergence_expired(snapshot, None, wait_seconds, self.started_at) {
           StatusOutcome.Failure { failure: timeout_failure(cluster_name) }
         } else {
           StatusOutcome.InProgress {
@@ -104,6 +109,7 @@ fn convergence_expired(
   snapshot: Option<domain.ProcessSnapshot>,
   cluster: Option<domain.Cluster>,
   wait_seconds: int,
+  recovered_at: time.Time,
 ) -> bool {
   let budget = time.Duration(wait_seconds as int64) * time.Second
   if let Some(state) = snapshot { return time.Since(state.started_at) > budget }
@@ -112,7 +118,7 @@ fn convergence_expired(
       return time.Since(created) > budget
     }
   }
-  false
+  time.Since(recovered_at) > budget
 }
 
 fn timeout_failure(cluster_name: string) -> domain.Failure {
