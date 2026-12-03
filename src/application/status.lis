@@ -17,6 +17,58 @@ impl Application {
   ) -> StatusOutcome {
     let operation = self.ops.get(request_id)
     let cluster_name = operation.map_or(request_id, |op| op.cluster)
+    self.status_for_cluster(
+      ctx,
+      target,
+      request_id,
+      cluster_name,
+      native_id,
+      true,
+    )
+  }
+
+  pub fn check_resume_status(
+    self: mut Ref<Application>,
+    ctx: context.Context,
+    target: domain.TargetConfig,
+    request_id: string,
+    native_id: string,
+  ) -> StatusOutcome {
+    let operation = self.ops.get(request_id)
+    let (fallback_cluster, _nonce) = domain.split_id(native_id)
+    let cluster_name = operation.map_or(fallback_cluster, |op| op.cluster)
+    let outcome = self.status_for_cluster(
+      ctx,
+      target,
+      request_id,
+      cluster_name,
+      native_id,
+      false,
+    )
+    match outcome {
+      StatusOutcome.Success { native_id, .. } => {
+        let (cluster_name, nonce) = domain.split_id(native_id)
+        StatusOutcome.Success {
+          native_id,
+          properties: ResourceProperties.Resume(
+            domain.Resume { id: native_id, cluster_name, nonce },
+          ),
+        }
+      },
+      _ => outcome,
+    }
+  }
+
+  fn status_for_cluster(
+    self: mut Ref<Application>,
+    ctx: context.Context,
+    target: domain.TargetConfig,
+    request_id: string,
+    cluster_name: string,
+    native_id: string,
+    use_created: bool,
+  ) -> StatusOutcome {
+    let operation = self.ops.get(request_id)
     let snapshot = operation.map(|op| op.handle.snapshot())
     let wait_seconds = target.default_wait_seconds
 
@@ -49,6 +101,7 @@ impl Application {
           Some(cluster),
           wait_seconds,
           self.started_at,
+          use_created,
         ) {
           StatusOutcome.Failure { failure: timeout_failure(cluster_name) }
         } else {
@@ -59,7 +112,13 @@ impl Application {
         }
       },
       Ok(None) => {
-        if convergence_expired(snapshot, None, wait_seconds, self.started_at) {
+        if convergence_expired(
+          snapshot,
+          None,
+          wait_seconds,
+          self.started_at,
+          use_created,
+        ) {
           StatusOutcome.Failure { failure: timeout_failure(cluster_name) }
         } else {
           StatusOutcome.InProgress {
@@ -69,7 +128,13 @@ impl Application {
         }
       },
       Err(failure) => {
-        if convergence_expired(snapshot, None, wait_seconds, self.started_at) {
+        if convergence_expired(
+          snapshot,
+          None,
+          wait_seconds,
+          self.started_at,
+          use_created,
+        ) {
           StatusOutcome.Failure { failure: timeout_failure(cluster_name) }
         } else {
           StatusOutcome.InProgress {
@@ -80,42 +145,25 @@ impl Application {
       },
     }
   }
-
-  pub fn check_resume_status(
-    self: mut Ref<Application>,
-    ctx: context.Context,
-    target: domain.TargetConfig,
-    request_id: string,
-    native_id: string,
-  ) -> StatusOutcome {
-    let outcome = self.check_status(ctx, target, request_id, native_id)
-    match outcome {
-      StatusOutcome.Success { native_id, .. } => {
-        let (cluster_name, nonce) = domain.split_id(native_id)
-        StatusOutcome.Success {
-          native_id,
-          properties: ResourceProperties.Resume(
-            domain.Resume { id: native_id, cluster_name, nonce },
-          ),
-        }
-      },
-      _ => outcome,
-    }
-  }
 }
 
-// The handle is lost on restart; the cluster created time backstops it.
+// The handle is lost on restart; a cluster create can use the cluster's
+// creation time as a backstop. A resume cannot: that timestamp is the cluster's
+// age, not the resume's start, so it uses the plugin startup time instead.
 fn convergence_expired(
   snapshot: Option<domain.ProcessSnapshot>,
   cluster: Option<domain.Cluster>,
   wait_seconds: int,
   recovered_at: time.Time,
+  use_created: bool,
 ) -> bool {
   let budget = time.Duration(wait_seconds as int64) * time.Second
   if let Some(state) = snapshot { return time.Since(state.started_at) > budget }
-  if let Some(observed) = cluster {
-    if let Ok(created) = time.Parse(time.RFC3339Nano, observed.created) {
-      return time.Since(created) > budget
+  if use_created {
+    if let Some(observed) = cluster {
+      if let Ok(created) = time.Parse(time.RFC3339Nano, observed.created) {
+        return time.Since(created) > budget
+      }
     }
   }
   time.Since(recovered_at) > budget

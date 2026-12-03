@@ -4,6 +4,8 @@
 
 import "go:context"
 
+import "domain"
+
 #[test("a resume status keeps the nonce native id")]
 fn resume_status_keeps_nonce_native_id() {
   let mut app = app_with_clusters([ready_cluster()])
@@ -24,4 +26,47 @@ fn empty_status_native_id_falls_back() {
     return
   }
   assert native_id == "dev"
+}
+
+#[test("a recovered resume status finds its parent cluster")]
+fn recovered_resume_status_finds_parent() {
+  let mut app = app_with_clusters([ready_cluster()])
+  let actual = app.check_resume_status(
+    context.Background(),
+    target(),
+    "dev/n1",
+    "dev/n1",
+  )
+  let expected = StatusOutcome.Success {
+    native_id: "dev/n1",
+    properties: ResourceProperties.Resume(
+      domain.Resume { id: "dev/n1", cluster_name: "dev", nonce: "n1" },
+    ),
+  }
+  assert actual.equals(expected)
+}
+
+#[test("a recovered resume status ignores the cluster creation age")]
+fn recovered_resume_status_ignores_cluster_age() {
+  let mut app = app_with_clusters([
+    domain.Cluster {
+      name: "dev",
+      status: "1/2 running",
+      running_nodes: 1,
+      total_nodes: 2,
+      created: "2020-01-01T00:00:00Z",
+      ..,
+    },
+  ])
+  let actual = app.check_resume_status(
+    context.Background(),
+    target(),
+    "dev/n1",
+    "dev/n1",
+  )
+  let StatusOutcome.InProgress { message, .. } = actual else {
+    assert false
+    return
+  }
+  assert message == "1/2 running"
 }
