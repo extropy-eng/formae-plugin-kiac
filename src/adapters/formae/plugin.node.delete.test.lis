@@ -18,6 +18,6 @@ fn sdk_delete_node_is_noop() -> Result<(), error> {
     assert false
     return Ok(())
   }
-  assert progress.Operation == resource.OperationNoOp
+  assert progress.Operation == resource.OperationDelete
   Ok(())
 }

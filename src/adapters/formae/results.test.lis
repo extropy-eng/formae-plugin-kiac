@@ -73,8 +73,8 @@ fn failed_delete_carries_native_id() {
   assert progress.RequestID == "dev"
 }
 
-#[test("a no-op delete result uses the no-op operation")]
-fn noop_delete_uses_noop_operation() {
+#[test("a no-op delete result still reports a delete")]
+fn noop_delete_reports_delete() {
   let result = delete_result(
     application.DeleteOutcome { native_id: "dev/n1", no_op: true },
   )
@@ -82,5 +82,5 @@ fn noop_delete_uses_noop_operation() {
     assert false
     return
   }
-  assert progress.Operation == resource.OperationNoOp
+  assert progress.Operation == resource.OperationDelete
 }

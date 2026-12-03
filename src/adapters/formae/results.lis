@@ -171,14 +171,11 @@ pub fn update_failure(
 pub fn delete_result(
   outcome: application.DeleteOutcome,
 ) -> mut Ref<resource.DeleteResult> {
-  let operation = if outcome.no_op {
-    resource.OperationNoOp
-  } else {
-    resource.OperationDelete
-  }
+  // formae looks up a delete's progress by OperationDelete and panics when the
+  // plugin reports NoOp, so a provider no-op still records a successful delete.
   let mut result = resource.DeleteResult {
     ProgressResult: Some(progress(
-      operation,
+      resource.OperationDelete,
       resource.OperationStatusSuccess,
       "",
       outcome.native_id,

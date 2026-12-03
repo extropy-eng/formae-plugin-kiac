@@ -113,6 +113,6 @@ fn sdk_delete_resume_is_noop() -> Result<(), error> {
     assert false
     return Ok(())
   }
-  assert progress.Operation == resource.OperationNoOp
+  assert progress.Operation == resource.OperationDelete
   Ok(())
 }

@@ -140,7 +140,7 @@ fn delete_logs_success() -> Result<(), error> {
       assert false
       return Ok(())
     }
-    assert progress.Operation == resource.OperationNoOp
+    assert progress.Operation == resource.OperationDelete
   }
   assert recorder.logs.length() == 2
   assert recorder.metrics.is_empty()
