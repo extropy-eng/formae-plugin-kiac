@@ -34,8 +34,6 @@ on:
       - .markdownlint-cli2.yaml
       - LICENSE
       - "**/*.md"
-    tags:
-      - "*"
 
   pull_request:
     branches:
