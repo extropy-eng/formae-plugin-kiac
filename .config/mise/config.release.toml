@@ -1,5 +1,6 @@
 [tools]
 git-cliff = "latest"
+pandoc = "latest"
 typos = "latest"
 
 [tasks."update:changelog"]

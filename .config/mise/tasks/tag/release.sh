@@ -55,17 +55,12 @@ if ! git diff --quiet || ! git diff --cached --quiet; then
   exit 1
 fi
 
+# GitHub renders tag messages in a 700px box, about 94 monospace columns.
 message=$(awk -v version="$version" '
   index($0, "## [" version "]") == 1 { found=1; print; next }
   found && /^## / { exit }
   found { print }
-' CHANGELOG.md | sed -E \
-  -e 's/^#{1,6}[[:space:]]+//' \
-  -e 's/!\[([^]]*)\]\([^)]*\)/\1/g' \
-  -e 's/\[([^]]*)\]\([^)]*\)/\1/g' \
-  -e 's/`([^`]*)`/\1/g' \
-  -e 's/\*\*([^*]+)\*\*/\1/g' \
-  -e 's/\*([^*]+)\*/\1/g')
+' CHANGELOG.md | pandoc --from=markdown-smart --to=plain --wrap=auto --columns=94)
 if [ -z "$message" ]; then
   echo "CHANGELOG.md has no section for version $version; run: mise run update:changelog" >&2
   exit 1
