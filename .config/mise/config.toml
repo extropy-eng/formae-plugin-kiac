@@ -26,8 +26,9 @@ go = { version = "prefix:1.26", bump = false }
 pkl = "latest"
 
 [tools.lisette]
-version = "latest"
+version = "0.13.1"
 version_prefix = "lisette-v"
+bump = false
 postinstall = """
   completions_dir="${XDG_CACHE_HOME:-~/.cache}/zsh/completions"
   mkdir -p $completions_dir

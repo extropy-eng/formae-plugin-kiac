@@ -18,7 +18,7 @@ url = "https://dl.google.com/go/go1.26.11.darwin-arm64.tar.gz"
 [[tools.lisette]]
 version = "0.13.1"
 backend = "github:ivov/lisette"
-specifiers = ["latest"]
+specifiers = ["0.13.1"]
 
 [tools.lisette.options]
 version_prefix = "lisette-v"
