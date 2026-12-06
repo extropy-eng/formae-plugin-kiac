@@ -55,6 +55,6 @@ jobs:
           cache: true
           cache_restore_retry_budget: 30s
           cache_save_retry_budget: 90s
-          version: 2026.12.0
+          version: 2026.12.4
 
       - run: mise run check
