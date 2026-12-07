@@ -16,6 +16,7 @@ fn outbound_sdk_rule() -> archunit.Checkable {
     .Matching("github.com/platform-engineering-labs/**")
 }
 
+// Pins the SDK gate file; other formae files import no SDK symbol.
 #[test("the inbound adapter is where the formae SDK lives")]
 fn the_inbound_adapter_uses_the_sdk() {
   assert passes(inbound_sdk_rule())

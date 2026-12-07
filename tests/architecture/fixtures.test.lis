@@ -1,4 +1,5 @@
 import "go:github.com/LukasNiessen/ArchUnitGo"
+import "go:github.com/LukasNiessen/ArchUnitGo/archtest"
 import "go:github.com/LukasNiessen/ArchUnitGo/common/fluentapi"
 
 fn project_files() -> archunit.FilesBuilder {
@@ -7,9 +8,14 @@ fn project_files() -> archunit.FilesBuilder {
 }
 
 fn passes(rule: archunit.Checkable) -> bool {
+  // common/fluentapi: the root CheckOptions alias cannot be constructed with a literal in Lisette.
   let options = &fluentapi.CheckOptions { .. }
   match rule.Check(options) {
-    Ok(violations) => violations.is_empty(),
+    Ok(violations) => {
+      let message_options = &archtest.MessageOptions { .. }
+      let result = archunit.NewResultFactory(message_options).Result(violations)
+      if result.Passed { true } else { panic(result.Message) }
+    },
     Err(error) => panic(f"architecture check could not run: {error}"),
   }
 }

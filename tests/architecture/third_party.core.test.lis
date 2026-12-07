@@ -23,3 +23,13 @@ fn the_ports_layer_is_sdk_free() {
 fn the_application_layer_is_sdk_free() {
   assert passes(core_third_party_rule("application"))
 }
+
+#[test("the third-party wildcard matches a real third-party import")]
+fn the_third_party_wildcard_matches_the_sdk() {
+  let rule = project_files()
+    .InFile("adapters/formae/plugin.go")
+    .Should()
+    .DependOnExternalModules()
+    .Matching("*.*/**")
+  assert passes(rule)
+}

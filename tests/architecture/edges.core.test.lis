@@ -1,6 +1,8 @@
 import "go:github.com/LukasNiessen/ArchUnitGo"
 import "go:strings"
 
+// Textual scan: direct aliased and dot imports are caught; indirect use through another package
+// is not.
 fn free_of_wire_and_process(file: archunit.FileInfo) -> bool {
   !strings.Contains(file.Source, "\"encoding/json\"") &&
   !strings.Contains(file.Source, "\"os/exec\"") &&

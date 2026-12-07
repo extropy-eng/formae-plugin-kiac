@@ -1,6 +1,7 @@
 import "go:github.com/LukasNiessen/ArchUnitGo"
 import "go:strings"
 
+// Coverage is over emitted Go; an unreachable source package is dropped before this rule sees it.
 fn covered(file: archunit.FileInfo) -> bool {
   file.Path == "main.go" || strings.HasPrefix(file.Path, "domain/") ||
   strings.HasPrefix(file.Path, "ports/") ||
