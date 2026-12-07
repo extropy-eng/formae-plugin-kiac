@@ -1,0 +1,21 @@
+import "go:github.com/LukasNiessen/ArchUnitGo"
+import "go:strings"
+
+fn covered(file: archunit.FileInfo) -> bool {
+  file.Path == "main.go" || strings.HasPrefix(file.Path, "domain/") ||
+  strings.HasPrefix(file.Path, "ports/") ||
+  strings.HasPrefix(file.Path, "application/") ||
+  strings.HasPrefix(file.Path, "adapters/formae/") ||
+  strings.HasPrefix(file.Path, "adapters/kiac/")
+}
+
+fn coverage_rule() -> archunit.Checkable {
+  project_files()
+    .Should()
+    .AdhereTo(covered, "be inside a declared layer or be main.go")
+}
+
+#[test("every generated production file is inside a declared layer or is main.go")]
+fn every_generated_file_is_covered() {
+  assert passes(coverage_rule())
+}

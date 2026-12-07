@@ -1,0 +1,15 @@
+import "go:github.com/LukasNiessen/ArchUnitGo"
+import "go:github.com/LukasNiessen/ArchUnitGo/common/fluentapi"
+
+fn project_files() -> archunit.FilesBuilder {
+  let locator = &archunit.ProjectLocator { Directory: "." }
+  archunit.ProjectFiles(locator)
+}
+
+fn passes(rule: archunit.Checkable) -> bool {
+  let options = &fluentapi.CheckOptions { .. }
+  match rule.Check(options) {
+    Ok(violations) => violations.is_empty(),
+    Err(error) => panic(f"architecture check could not run: {error}"),
+  }
+}
