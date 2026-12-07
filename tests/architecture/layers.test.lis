@@ -1,0 +1,62 @@
+import "go:github.com/LukasNiessen/ArchUnitGo"
+
+fn declared_layers() -> archunit.LayersBuilder {
+  let locator = &archunit.ProjectLocator { Directory: "." }
+  archunit
+    .ProjectLayers(locator)
+    .Layer("domain")
+    .DefinedByFolder("domain/**")
+    .Layer("ports")
+    .DefinedByFolder("ports/**")
+    .Layer("application")
+    .DefinedByFolder("application/**")
+    .Layer("inbound")
+    .DefinedByFolder("adapters/formae/**")
+    .Layer("outbound")
+    .DefinedByFolder("adapters/kiac/**")
+}
+
+fn domain() -> archunit.LayerPolicyBuilder {
+  declared_layers().WhereLayer("domain")
+}
+
+fn ports() -> archunit.LayerPolicyBuilder {
+  declared_layers().WhereLayer("ports")
+}
+
+fn application() -> archunit.LayerPolicyBuilder {
+  declared_layers().WhereLayer("application")
+}
+
+fn inbound() -> archunit.LayerPolicyBuilder {
+  declared_layers().WhereLayer("inbound")
+}
+
+fn outbound() -> archunit.LayerPolicyBuilder {
+  declared_layers().WhereLayer("outbound")
+}
+
+#[test("the domain layer may depend on no other layer")]
+fn domain_layer_policy() {
+  assert passes(domain().MayOnlyDependOnLayers())
+}
+
+#[test("the ports layer may depend only on the domain layer")]
+fn ports_layer_policy() {
+  assert passes(ports().MayOnlyDependOnLayers("domain"))
+}
+
+#[test("the application layer may depend only on the domain and ports layers")]
+fn application_layer_policy() {
+  assert passes(application().MayOnlyDependOnLayers("domain", "ports"))
+}
+
+#[test("the inbound adapter may depend only on the application and domain layers")]
+fn inbound_layer_policy() {
+  assert passes(inbound().MayOnlyDependOnLayers("application", "domain"))
+}
+
+#[test("the outbound adapter may depend only on the domain and ports layers")]
+fn outbound_layer_policy() {
+  assert passes(outbound().MayOnlyDependOnLayers("domain", "ports"))
+}

@@ -98,7 +98,7 @@ run = """
   touch target/.lint
 """
 cache.enabled = true
-sources = ["lisette.toml", "src/**/*.lis"]
+sources = ["lisette.toml", "src/**/*.lis", "tests/**/*.lis"]
 # target is emit's output and is rewritten by concurrently running tasks
 outputs = ["target/.lint"]
 
@@ -110,7 +110,7 @@ run = """
   touch target/.test
 """
 cache.enabled = true
-sources = ["lisette.toml", "src/**/*.lis"]
+sources = ["lisette.toml", "src/**/*.lis", "tests/**/*.lis"]
 # target is emit's output and is rewritten by concurrently running tasks
 outputs = ["target/.test"]
 
