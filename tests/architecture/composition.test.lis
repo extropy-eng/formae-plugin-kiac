@@ -1,0 +1,24 @@
+import "go:github.com/LukasNiessen/ArchUnitGo"
+
+fn composition_rule() -> archunit.Checkable {
+  project_files()
+    .InPath("**")
+    .ExceptInPath("main.go")
+    .ShouldNot()
+    .DependOnFiles()
+    .InFolder("adapters/**")
+}
+
+fn no_cycles_rule() -> archunit.Checkable {
+  project_files().Should().HaveNoCycles()
+}
+
+#[test("main is the only place that constructs an adapter")]
+fn main_is_the_only_composition_root() {
+  assert passes(composition_rule())
+}
+
+#[test("no generated file depends on another in a circle")]
+fn no_generated_file_has_a_cycle() {
+  assert passes(no_cycles_rule())
+}
