@@ -1,0 +1,18 @@
+import "go:github.com/LukasNiessen/ArchUnitGo"
+import "go:strings"
+
+fn free_of_process(file: archunit.FileInfo) -> bool {
+  !strings.Contains(file.Source, "\"os/exec\"")
+}
+
+fn inbound_edges_rule() -> archunit.Checkable {
+  project_files()
+    .InFolder("adapters/formae/**")
+    .Should()
+    .AdhereTo(free_of_process, "import no os/exec")
+}
+
+#[test("the inbound adapter carries no process code")]
+fn the_inbound_adapter_has_no_process_code() {
+  assert passes(inbound_edges_rule())
+}

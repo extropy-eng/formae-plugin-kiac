@@ -1,0 +1,33 @@
+import "go:github.com/LukasNiessen/ArchUnitGo"
+import "go:strings"
+
+fn free_of_wire_and_process(file: archunit.FileInfo) -> bool {
+  !strings.Contains(file.Source, "\"encoding/json\"") &&
+  !strings.Contains(file.Source, "\"os/exec\"") &&
+  !strings.Contains(file.Source, "json:\"")
+}
+
+fn core_edges_rule(layer: string) -> archunit.Checkable {
+  project_files()
+    .InFolder(f"{layer}/**")
+    .Should()
+    .AdhereTo(
+      free_of_wire_and_process,
+      "import neither encoding/json nor os/exec and carry no json struct tags",
+    )
+}
+
+#[test("the domain layer carries no wire or process code")]
+fn the_domain_layer_is_wire_free() {
+  assert passes(core_edges_rule("domain"))
+}
+
+#[test("the ports layer carries no wire or process code")]
+fn the_ports_layer_is_wire_free() {
+  assert passes(core_edges_rule("ports"))
+}
+
+#[test("the application layer carries no wire or process code")]
+fn the_application_layer_is_wire_free() {
+  assert passes(core_edges_rule("application"))
+}
