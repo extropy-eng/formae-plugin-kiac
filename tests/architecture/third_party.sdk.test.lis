@@ -1,0 +1,27 @@
+import "go:github.com/LukasNiessen/ArchUnitGo"
+
+fn inbound_sdk_rule() -> archunit.Checkable {
+  project_files()
+    .InFile("adapters/formae/plugin.go")
+    .Should()
+    .DependOnExternalModules()
+    .Matching("github.com/platform-engineering-labs/**")
+}
+
+fn outbound_sdk_rule() -> archunit.Checkable {
+  project_files()
+    .InFolder("adapters/kiac/**")
+    .ShouldNot()
+    .DependOnExternalModules()
+    .Matching("github.com/platform-engineering-labs/**")
+}
+
+#[test("the inbound adapter is where the formae SDK lives")]
+fn the_inbound_adapter_uses_the_sdk() {
+  assert passes(inbound_sdk_rule())
+}
+
+#[test("the outbound adapter does not know the formae SDK")]
+fn the_outbound_adapter_is_sdk_free() {
+  assert passes(outbound_sdk_rule())
+}

@@ -1,0 +1,25 @@
+import "go:github.com/LukasNiessen/ArchUnitGo"
+
+fn core_third_party_rule(layer: string) -> archunit.Checkable {
+  project_files()
+    .InFolder(f"{layer}/**")
+    .ShouldNot()
+    .DependOnExternalModules()
+    .Matching("*.*/**")
+    .Except("github.com/ivov/lisette/**")
+}
+
+#[test("the domain layer knows no third-party module but the Lisette runtime")]
+fn the_domain_layer_is_sdk_free() {
+  assert passes(core_third_party_rule("domain"))
+}
+
+#[test("the ports layer knows no third-party module but the Lisette runtime")]
+fn the_ports_layer_is_sdk_free() {
+  assert passes(core_third_party_rule("ports"))
+}
+
+#[test("the application layer knows no third-party module but the Lisette runtime")]
+fn the_application_layer_is_sdk_free() {
+  assert passes(core_third_party_rule("application"))
+}
