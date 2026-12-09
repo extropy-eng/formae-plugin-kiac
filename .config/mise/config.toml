@@ -142,7 +142,11 @@ outputs = ["bin"]
 
 [tasks.clean]
 description = "removes build artifacts"
-run = "rm -rf bin/ schema/pkl/VERSION target/"
+run = """
+  # remove everything but the target/.lisette/ directory
+  rm -rf bin/ schema/pkl/VERSION target/[a-z]*
+  rm -f target/.{lint,test,validate-schema}
+"""
 
 # The agent and working plugins use the PEL forks; upstream never schedules
 # the SDK status-check timer, which reintroduces the missing-in-action bug
