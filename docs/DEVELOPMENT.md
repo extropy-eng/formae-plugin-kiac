@@ -54,7 +54,6 @@ These can be simply installed by running `mise --env=conformance install`.
 mise run check              # lint, tests, manifest, schema, and dependency guard
 mise run build              # build the plugin binary and record schema/pkl/VERSION
 mise run test               # transpile, build, and run the test suite
-mise run typedefs           # generate the Go typedef cache without running tests
 mise run lint               # typecheck and lint for darwin/arm64 and linux/amd64
 mise run validate:manifest  # validate formae-plugin.pkl
 mise run validate:schema    # validate the Pkl schema against formae conventions
@@ -72,19 +71,19 @@ missing in action.
 
 ## Task caching
 
-The output is split between three owners:
+For the generated `target/` tree:
 
-- `emit` owns the generated Go tree and excludes `target/.lisette`, because
-  Lisette's own state is not part of the emitted program.
+- `emit` owns the emitted Go and module files, except `target/.lisette`.
 - `typedefs` owns `target/.lisette/typedefs`. It runs the architecture-only
   typecheck after `emit`, so production and test typedefs live in one cache
   entry that mise restores after `mise run clean`.
 - `lint` and `test` depend on `typedefs` and own only their marker files.
+  They still run Lisette, which can transiently rewrite `target/go.sum`.
 
 This keeps `mise run clean` destructive. A clean followed by `mise run test` or
-`mise run check` restores the 25 ArchUnitGo typedefs instead of regenerating
-them. The first build on a fresh checkout still pays the cold cost; the artifact
-cache is local and experimental.
+`mise run check` restores the ArchUnitGo typedefs (25 with ArchUnitGo v0.0.2)
+instead of regenerating them. The first build on a fresh checkout still pays the
+cold cost; the artifact cache is local and experimental.
 
 The install task depends on `check`, so it cannot install a stale or failing build.
 It removes the previous local copy before writing the new binary, schema, and manifest.
