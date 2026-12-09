@@ -64,9 +64,22 @@ description = "emits Go code into the target directory"
 run = "lis emit"
 cache.enabled = true
 sources = ["lisette.toml", "src/**/*.lis"]
-outputs = ["target"]
+# `.lisette` is owned by the typedefs task; restoring `target` must not wipe it.
+outputs = ["target", "!target/.lisette"]
 hide = true
 silent = true
+
+# Lisette generates typedefs for every package of a Go module imported by a test.
+# The cache lives under target/.lisette, which `emit` does not own, so mise can
+# restore it after `clean` without rerunning the 25-file generation.
+[tasks.typedefs]
+description = "generates and caches Go typedefs for production and test imports"
+depends = "emit"
+run = "lis check tests/architecture --errors-only"
+cache.enabled = true
+sources = ["lisette.toml", "src/**/*.lis", "tests/**/*.lis"]
+outputs = ["target/.lisette/typedefs"]
+hide = true
 
 [tasks.schema-version]
 description = "dervies the schema version from the plugin manifest"
@@ -78,7 +91,7 @@ hide = true
 
 [tasks."validate:schema"]
 description = "validates the plugin schema against formae conventions"
-depends = ["emit", "schema-version"]
+depends = ["emit", "schema-version", "build"]
 run = """
   cd target/ && cp -p ../formae-plugin.pkl .
   go run {{ vars.formae_repo }}/pkg/plugin/testutil/cmd/verify-schema \
@@ -92,26 +105,26 @@ outputs = ["target/.validate-schema"]
 
 [tasks.lint]
 description = "lints and typechecks test and production code"
-depends = "emit"
+depends = "typedefs"
 run = """
   lis check . --deny warnings
   touch target/.lint
 """
 cache.enabled = true
 sources = ["lisette.toml", "src/**/*.lis", "tests/**/*.lis"]
-# target is emit's output and is rewritten by concurrently running tasks
+# typedefs owns target/.lisette/typedefs; this task only writes its marker.
 outputs = ["target/.lint"]
 
 [tasks."test"]
 description = "transpiles, builds and runs all tests"
-depends = "emit"
+depends = "typedefs"
 run = """
   lis test --go-flags {{ vars.go_flags }}
   touch target/.test
 """
 cache.enabled = true
 sources = ["lisette.toml", "src/**/*.lis", "tests/**/*.lis"]
-# target is emit's output and is rewritten by concurrently running tasks
+# typedefs owns target/.lisette/typedefs; this task only writes its marker.
 outputs = ["target/.test"]
 
 [tasks.build]
