@@ -46,7 +46,7 @@ These can be simply installed by running `mise --env=conformance install`.
 | `src/adapters/kiac/` | CLI arguments, JSON DTOs, process runner, async handles, and stderr classification. |
 | `schema/pkl/` | Pkl schema for the six resource types and the target config. |
 | `examples/basic/` | A complete project you can evaluate or apply. |
-| `docs/` | Technical design and this document.
+| `docs/` | Technical design and this document. |
 
 ## Common tasks
 
@@ -54,6 +54,7 @@ These can be simply installed by running `mise --env=conformance install`.
 mise run check              # lint, tests, manifest, schema, and dependency guard
 mise run build              # build the plugin binary and record schema/pkl/VERSION
 mise run test               # transpile, build, and run the test suite
+mise run typedefs           # generate the Go typedef cache without running tests
 mise run lint               # typecheck and lint for darwin/arm64 and linux/amd64
 mise run validate:manifest  # validate formae-plugin.pkl
 mise run validate:schema    # validate the Pkl schema against formae conventions
@@ -71,22 +72,19 @@ missing in action.
 
 ## Task caching
 
-Every task declares its inputs and outputs:
+The output is split between three owners:
 
-```toml
-[tasks."test"]
-run = "lis test --go-flags {{ vars.go_flags }}"
-cache.enabled = true
-sources = ["formae-plugin.pkl", "lisette.toml", "src/**/*.lis"]
-outputs = ["target"]
-```
+- `emit` owns the generated Go tree and excludes `target/.lisette`, because
+  Lisette's own state is not part of the emitted program.
+- `typedefs` owns `target/.lisette/typedefs`. It runs the architecture-only
+  typecheck after `emit`, so production and test typedefs live in one cache
+  entry that mise restores after `mise run clean`.
+- `lint` and `test` depend on `typedefs` and own only their marker files.
 
-When the sources are unchanged and the declared outputs still exist, mise skips the task
-and reuses the cached result. Editing a `.lis` file invalidates the test and lint caches.
-Editing `formae-plugin.pkl` invalidates the build, test, manifest, and schema tasks.
-The cached outputs include `target/`, `target/go.mod`, `target/go.sum`,
-`target/.lisette`, and `schema/pkl/VERSION`, so a repeat `mise run build` does not
-redo the Lisette transpile when nothing changed.
+This keeps `mise run clean` destructive. A clean followed by `mise run test` or
+`mise run check` restores the 25 ArchUnitGo typedefs instead of regenerating
+them. The first build on a fresh checkout still pays the cold cost; the artifact
+cache is local and experimental.
 
 The install task depends on `check`, so it cannot install a stale or failing build.
 It removes the previous local copy before writing the new binary, schema, and manifest.
