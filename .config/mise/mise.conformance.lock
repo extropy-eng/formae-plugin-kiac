@@ -3,15 +3,15 @@
 lockfile_version = 5
 
 [[tools.container]]
-version = "1.7.1"
+version = "1.8.0"
 backend = "aqua:apple/container"
 specifiers = ["latest"]
 
 [tools.container."platforms.macos-arm64"]
-checksum = "sha256:b6739caf3d47ca53a78f1a7edf32521420a75c7941838c3cefa75f30b80f5a97"
+checksum = "sha256:bfa054108ad09e93d338d5a1c3e78eb36b7520893e38650aad47ffefa984fe45"
 checksum_source = "mise-versions"
-url = "https://github.com/apple/container/releases/download/1.7.1/container-1.7.1-installer-signed.pkg"
-url_api = "https://api.github.com/repos/apple/container/releases/assets/719067242"
+url = "https://github.com/apple/container/releases/download/1.8.0/container-1.8.0-installer-signed.pkg"
+url_api = "https://api.github.com/repos/apple/container/releases/assets/887849179"
 
 [[tools."github:saiyam1814/kiac"]]
 version = "0.14.0"
