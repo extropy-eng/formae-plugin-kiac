@@ -5,7 +5,7 @@
   <a href="https://github.com/extropy-eng/formae-plugin-kiac/actions/workflows/ci.yaml">
     <img alt="CI" src="https://img.shields.io/github/actions/workflow/status/extropy-eng/formae-plugin-kiac/ci.yaml?logo=github&labelColor=30373d&style=for-the-badge"/></a>
   <a href="https://github.com/saiyam1814/kiac/releases">
-    <img alt="kiac" src="https://img.shields.io/badge/kiac-0.14.0-3a71dd.svg?logo=matillion&style=for-the-badge&labelColor=30373d&logoColor=3a71dd"/></a>
+    <img alt="kiac" src="https://img.shields.io/badge/kiac-0.15.0-3a71dd.svg?logo=matillion&style=for-the-badge&labelColor=30373d&logoColor=3a71dd"/></a>
   <a href="https://github.com/platform-engineering-labs/formae/releases">
     <img alt="formae" src="https://img.shields.io/badge/formae-0.91.0-ff8200.svg?logo=LangGraph&style=for-the-badge&labelColor=30373d&logoColor=ff8200"/></a>
   <a href="https://github.com/extropy-eng/formae-plugin-kiac/blob/trunk/LICENSE">

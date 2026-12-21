@@ -14,14 +14,14 @@ url = "https://github.com/apple/container/releases/download/1.8.0/container-1.8.
 url_api = "https://api.github.com/repos/apple/container/releases/assets/887849179"
 
 [[tools."github:saiyam1814/kiac"]]
-version = "0.14.0"
+version = "0.15.0"
 backend = "github:saiyam1814/kiac"
 specifiers = ["latest"]
 
 [tools."github:saiyam1814/kiac"."platforms.macos-arm64"]
-checksum = "sha256:89bbd2e0e13d26193db326717eb3f00d39738f954cd8f15bc65d2052d8b26c37"
-url = "https://github.com/saiyam1814/kiac/releases/download/v0.14.0/kiac_0.14.0_darwin_arm64.tar.gz"
-url_api = "https://api.github.com/repos/saiyam1814/kiac/releases/assets/826355485"
+checksum = "sha256:a63cd9af67b06896e3c04f1ec3f7472aa18afc45c82ea2e0d5547e8d156566a9"
+url = "https://github.com/saiyam1814/kiac/releases/download/v0.15.0/kiac_0.15.0_darwin_arm64.tar.gz"
+url_api = "https://api.github.com/repos/saiyam1814/kiac/releases/assets/915877084"
 provenance = "github-attestations"
 
 [[tools.gotestsum]]
